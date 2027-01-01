@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASEEM SIR MATHS CLASS</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 420px;
+  margin: 70px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #0002;
+}
+h2 { text-align: center; color: #123b70; }
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font-size: 16px;
+}
+input { border: 1px solid #ccc; }
+button {
+  background: #123b70;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+#message { color: red; text-align: center; }
+#dashboard { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container" id="login">
+<h2>ASEEM SIR MATHS CLASS</h2>
+<p style="text-align:center">Admin Login</p>
+
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+
+<button id="loginBtn">LOGIN</button>
+<p id="message"></p>
+</div>
+
+<div class="container" id="dashboard">
+<h2>ASEEM SIR MATHS CLASS</h2>
+<h3>Welcome Admin!</h3>
+<p>Admin Dashboard</p>
+<button>Students</button>
+<button>Attendance</button>
+<button>Monthly Reports</button>
+<button>QR Code</button>
+<button id="logoutBtn">LOGOUT</button>
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+document.getElementById("loginBtn").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    document.getElementById("message").textContent = "";
+  } catch (error) {
+    document.getElementById("message").textContent =
+      "Login failed. Check Email and Password.";
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  document.getElementById("login").style.display =
+    user ? "none" : "block";
+  document.getElementById("dashboard").style.display =
+    user ? "block" : "none";
+});
+
+document.getElementById("logoutBtn").onclick = () => signOut(auth);
+</script>
+
+</body>
+</html>
