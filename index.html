@@ -122,7 +122,7 @@ document.getElementById("loginBtn").onclick = async () => {
     document.getElementById("message").textContent = "";
   } catch (error) {
     document.getElementById("message").textContent =
-      "Login failed. Check Email and Password.";
+      "Error: " + error.code + " - " + error.message;
   }
 };
 
