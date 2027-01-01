@@ -1,264 +1,1055 @@
 
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASEEM SIR MATHS CLASS</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
 <style>
-body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}
-.container{max-width:480px;margin:20px auto;background:white;padding:20px;border-radius:14px;box-shadow:0 4px 15px #0002}
-h2{text-align:center;color:#123b70}
-input,select,button{width:100%;padding:13px;margin-top:10px;box-sizing:border-box;border-radius:8px;font-size:16px}
-input,select{border:1px solid #ccc}
-button{background:#123b70;color:white;border:0;font-weight:bold}
-.secondary{background:#64748b}
-.student{background:#f1f5f9;padding:12px;margin-top:10px;border-radius:8px}
-.delete{background:#b91c1c}
-#dashboard,#studentsPage,#qrPage{display:none}
-#message{color:red;text-align:center}
-.idcard{border:2px solid #123b70;border-radius:12px;padding:15px;margin-top:15px;text-align:center;background:white;break-inside:avoid}
-.idcard img{width:180px;height:180px}
-@media print{
-body{background:white;padding:0}
-body *{visibility:hidden}
-#printArea,#printArea *{visibility:visible}
-#printArea{position:absolute;left:0;top:0;width:100%}
-.idcard{width:300px;margin:20px auto}
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  margin: 0;
+  padding: 15px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+h2 { text-align: center; color: #1e3a8a; }
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+button {
+  background: #1d4ed8;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+button.secondary { background: #475569; }
+button.danger { background: #dc2626; }
+.hidden { display: none !important; }
+.card {
+  background: #f8fafc;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.idcard {
+  border: 2px solid #1d4ed8;
+  padding: 15px;
+  margin: 15px 0;
+  text-align: center;
+  border-radius: 12px;
+}
+.idcard img {
+  width: 220px;
+  max-width: 100%;
+}
+#reader {
+  width: 100%;
+  margin-top: 15px;
+}
+.status {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  background: #e0f2fe;
+  text-align: center;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .no-print { display: none !important; }
 }
 </style>
 </head>
+
 <body>
+<div class="container">
 
-<div class="container" id="login">
 <h2>ASEEM SIR MATHS CLASS</h2>
-<p style="text-align:center">Admin Login</p>
-<input type="email" id="email" placeholder="Admin Email">
-<input type="password" id="password" placeholder="Password">
-<button id="loginBtn">LOGIN</button>
-<p id="message"></p>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <h3>Admin Login</h3>
+  <input type="email" id="email" placeholder="Admin Email">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">LOGIN</button>
+  <p id="loginMessage"></p>
 </div>
 
-<div class="container" id="dashboard">
-<h2>ASEEM SIR MATHS CLASS</h2>
-<h3>Welcome Admin!</h3>
-<button id="studentsBtn">STUDENTS</button>
-<button id="qrBtn">QR CODE ID CARDS</button>
-<button disabled>ATTENDANCE (Coming Soon)</button>
-<button disabled>MONTHLY REPORTS (Coming Soon)</button>
-<button class="secondary" id="logoutBtn">LOGOUT</button>
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+  <h3>Welcome Admin!</h3>
+  <button onclick="showPage('studentsPage')">STUDENT MANAGEMENT</button>
+  <button onclick="showPage('qrPage')">QR CODE ID CARDS</button>
+  <button onclick="openScanner()">QR ATTENDANCE SCANNER</button>
+  <button onclick="showPage('attendancePage')">ATTENDANCE RECORDS</button>
+  <button class="danger" onclick="logout()">LOGOUT</button>
 </div>
 
-<div class="container" id="studentsPage">
-<h2>STUDENT MANAGEMENT</h2>
-<input id="studentName" placeholder="Student Name">
-<select id="grade">
-<option value="">Select Grade</option>
-<option value="8">Grade 8</option>
-<option value="9">Grade 9</option>
-<option value="10">Grade 10</option>
-<option value="11">Grade 11</option>
-</select>
-<input id="studentPhone" placeholder="Student Phone Number">
-<input id="parentPhone" placeholder="Parent Phone Number">
-<button id="saveStudent">SAVE STUDENT</button>
-<p id="studentMessage"></p>
-<h3>Student List</h3>
-<div id="studentList"></div>
-<button class="secondary" id="backBtn">BACK</button>
+<!-- STUDENTS -->
+<div id="studentsPage" class="hidden">
+  <h3>Student Management</h3>
+
+  <input id="studentName" placeholder="Student Name">
+
+  <select id="studentGrade">
+    <option value="">Select Grade</option>
+    <option>Grade 8</option>
+    <option>Grade 9</option>
+    <option>Grade 10</option>
+    <option>Grade 11</option>
+  </select>
+
+  <input id="studentPhone" placeholder="Student Phone Number">
+  <input id="parentPhone" placeholder="Parent Phone Number">
+
+  <button onclick="saveStudent()">SAVE STUDENT</button>
+
+  <h3>Student List</h3>
+  <div id="studentList"></div>
+  <button class="secondary" onclick="showPage('dashboard')">BACK</button>
 </div>
 
-<div class="container" id="qrPage">
-<h2>QR CODE ID CARDS</h2>
-<p>Select a student to create an ID Card.</p>
-<div id="qrStudentList">Loading...</div>
-<div id="printArea"></div>
-<button class="secondary" id="qrBackBtn">BACK</button>
+<!-- QR CARDS -->
+<div id="qrPage" class="hidden">
+  <h3>QR Code ID Cards</h3>
+  <div id="qrStudentList"></div>
+  <div id="printArea"></div>
+  <button class="secondary" onclick="showPage('dashboard')">BACK</button>
+</div>
+
+<!-- SCANNER -->
+<div id="scannerPage" class="hidden">
+  <h3>QR Attendance Scanner</h3>
+  <p>Scan the student's QR ID Card.</p>
+
+  <div id="reader"></div>
+  <div id="scanResult" class="status">
+    Camera is starting...
+  </div>
+
+  <button id="restartButton" class="hidden"
+          onclick="startScanner()">
+    SCAN NEXT STUDENT
+  </button>
+
+  <button class="secondary" onclick="closeScanner()">
+    BACK
+  </button>
+</div>
+
+<!-- ATTENDANCE -->
+<div id="attendancePage" class="hidden">
+  <h3>Attendance Records</h3>
+  <div id="attendanceList"></div>
+  <button class="secondary" onclick="showPage('dashboard')">
+    BACK
+  </button>
+</div>
+
 </div>
 
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
-getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
 import {
-getFirestore,collection,addDoc,getDocs,deleteDoc,doc,
-serverTimestamp,query,where
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  getDoc,
+  doc,
+  query,
+  where,
+  deleteDoc,
+  serverTimestamp,
+  runTransaction
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const firebaseConfig={
-apiKey:"AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
-authDomain:"aseem-maths-attendance.firebaseapp.com",
-projectId:"aseem-maths-attendance",
-storageBucket:"aseem-maths-attendance.firebasestorage.app",
-messagingSenderId:"985494808484",
-appId:"1:985494808484:web:6f078719f69b3007054331"
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
+  authDomain: "aseem-maths-attendance.firebaseapp.com",
+  projectId: "aseem-maths-attendance",
+  storageBucket: "aseem-maths-attendance.firebasestorage.app",
+  messagingSenderId: "985494808484",
+  appId: "1:985494808484:web:6f078719f69b3007054331"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const loginPage=document.getElementById("login");
-const dashboard=document.getElementById("dashboard");
-const studentsPage=document.getElementById("studentsPage");
-const qrPage=document.getElementById("qrPage");
+let scanner = null;
+let scanLocked = false;
 
-onAuthStateChanged(auth,user=>{
-loginPage.style.display=user?"none":"block";
-dashboard.style.display=user?"block":"none";
-studentsPage.style.display="none";
-qrPage.style.display="none";
+
+// ---------------- LOGIN ----------------
+
+window.login = async function() {
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  try {
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    document.getElementById("loginMessage").innerText = "";
+
+  } catch(error) {
+
+    document.getElementById("loginMessage").innerText =
+      "Login failed: " + error.message;
+
+  }
+
+};
+
+
+window.logout = async function() {
+
+  await stopScanner();
+  await signOut(auth);
+
+};
+
+
+// ---------------- PAGE CONTROL ----------------
+
+function hideAllPages() {
+
+  [
+    "dashboard",
+    "studentsPage",
+    "qrPage",
+    "scannerPage",
+    "attendancePage"
+  ].forEach(id => {
+
+    document.getElementById(id).classList.add("hidden");
+
+  });
+
+}
+
+
+window.showPage = async function(page) {
+
+  await stopScanner();
+
+  hideAllPages();
+
+  document.getElementById(page).classList.remove("hidden");
+
+  if(page === "studentsPage") {
+    await loadStudents();
+  }
+
+  if(page === "qrPage") {
+    await loadQRStudents();
+  }
+
+  if(page === "attendancePage") {
+    await loadAttendance();
+  }
+
+};
+
+
+// ---------------- AUTH STATE ----------------
+
+onAuthStateChanged(auth, user => {
+
+  document.getElementById("loginPage")
+    .classList.toggle("hidden", !!user);
+
+  document.getElementById("dashboard")
+    .classList.toggle("hidden", !user);
+
+  if(user) {
+
+    showPage("dashboard");
+
+  } else {
+
+    stopScanner();
+    hideAllPages();
+
+    document.getElementById("loginPage")
+      .classList.remove("hidden");
+
+  }
+
 });
 
-document.getElementById("loginBtn").onclick=async()=>{
-const msg=document.getElementById("message");
-msg.textContent="Logging in...";
-try{
-await signInWithEmailAndPassword(auth,
-document.getElementById("email").value.trim(),
-document.getElementById("password").value);
-msg.textContent="";
-}catch(e){msg.textContent=e.code+": "+e.message;}
+
+// ---------------- SAVE STUDENT ----------------
+
+window.saveStudent = async function() {
+
+  const name =
+    document.getElementById("studentName").value.trim();
+
+  const grade =
+    document.getElementById("studentGrade").value;
+
+  const phone =
+    document.getElementById("studentPhone").value.trim();
+
+  const parentPhone =
+    document.getElementById("parentPhone").value.trim();
+
+
+  if(!name || !grade) {
+
+    alert("Please enter student name and grade.");
+    return;
+
+  }
+
+
+  try {
+
+    await addDoc(collection(db, "students"), {
+
+      name: name,
+      grade: grade,
+      phone: phone,
+      parentPhone: parentPhone,
+      active: true,
+      createdAt: serverTimestamp()
+
+    });
+
+
+    alert("Student saved successfully!");
+
+    document.getElementById("studentName").value = "";
+    document.getElementById("studentGrade").value = "";
+    document.getElementById("studentPhone").value = "";
+    document.getElementById("parentPhone").value = "";
+
+    await loadStudents();
+
+  } catch(error) {
+
+    alert("Error: " + error.message);
+
+  }
+
 };
 
-document.getElementById("logoutBtn").onclick=()=>signOut(auth);
 
-document.getElementById("studentsBtn").onclick=()=>{
-dashboard.style.display="none";
-studentsPage.style.display="block";
-loadStudents();
-};
+// ---------------- STUDENT LIST ----------------
 
-document.getElementById("backBtn").onclick=()=>{
-studentsPage.style.display="none";
-dashboard.style.display="block";
-};
+async function loadStudents() {
 
-document.getElementById("qrBtn").onclick=()=>{
-dashboard.style.display="none";
-qrPage.style.display="block";
-loadQRStudents();
-};
+  const box = document.getElementById("studentList");
 
-document.getElementById("qrBackBtn").onclick=()=>{
-qrPage.style.display="none";
-dashboard.style.display="block";
-};
+  box.innerHTML = "Loading...";
 
-document.getElementById("saveStudent").onclick=async()=>{
-const name=document.getElementById("studentName").value.trim();
-const grade=document.getElementById("grade").value;
-const phone=document.getElementById("studentPhone").value.trim();
-const parentPhone=document.getElementById("parentPhone").value.trim();
-const msg=document.getElementById("studentMessage");
+  try {
 
-if(!name||!grade||!phone||!parentPhone){
-msg.textContent="Please fill all fields.";return;
+    const snap =
+      await getDocs(collection(db, "students"));
+
+    box.innerHTML = "";
+
+    snap.forEach(item => {
+
+      const s = item.data();
+
+      const div = document.createElement("div");
+      div.className = "card";
+
+      const title = document.createElement("b");
+      title.textContent = s.name || "No name";
+
+      const details = document.createElement("p");
+
+      details.textContent =
+        (s.grade || "") +
+        " | Student: " + (s.phone || "") +
+        " | Parent: " + (s.parentPhone || "");
+
+      const del = document.createElement("button");
+
+      del.className = "danger";
+      del.textContent = "DELETE STUDENT";
+
+      del.onclick = () => deleteStudent(item.id);
+
+      div.append(title, details, del);
+
+      box.appendChild(div);
+
+    });
+
+  } catch(error) {
+
+    box.innerText = error.message;
+
+  }
+
 }
-msg.textContent="Saving...";
-try{
-await addDoc(collection(db,"students"),{
-name,grade,phone,parentPhone,active:true,
-createdAt:serverTimestamp()
-});
-msg.style.color="green";
-msg.textContent="Student saved successfully!";
-document.getElementById("studentName").value="";
-document.getElementById("grade").value="";
-document.getElementById("studentPhone").value="";
-document.getElementById("parentPhone").value="";
-await loadStudents();
-}catch(e){msg.style.color="red";msg.textContent=e.code+": "+e.message;}
+
+
+async function deleteStudent(id) {
+
+  if(!confirm("Delete this student?")) return;
+
+  try {
+
+    await deleteDoc(doc(db, "students", id));
+
+    await loadStudents();
+
+  } catch(error) {
+
+    alert(error.message);
+
+  }
+
+}
+
+
+// ---------------- QR STUDENT LIST ----------------
+
+async function loadQRStudents() {
+
+  const box = document.getElementById("qrStudentList");
+
+  box.innerHTML = "Loading students...";
+
+  try {
+
+    const snap =
+      await getDocs(collection(db, "students"));
+
+    box.innerHTML = "";
+
+    snap.forEach(item => {
+
+      const s = item.data();
+
+      const div = document.createElement("div");
+      div.className = "card";
+
+      const name = document.createElement("b");
+
+      name.textContent =
+        (s.name || "") + " - " + (s.grade || "");
+
+      const button = document.createElement("button");
+
+      button.textContent = "CREATE / VIEW ID CARD";
+
+      button.onclick = () => createIDCard(item.id, s);
+
+      div.append(name, button);
+
+      box.appendChild(div);
+
+    });
+
+  } catch(error) {
+
+    box.innerText = error.message;
+
+  }
+
+}
+
+
+// ---------------- CREATE QR ID CARD ----------------
+
+async function createIDCard(studentId, student) {
+
+  try {
+
+    const q = query(
+      collection(db, "qrCodes"),
+      where("studentId", "==", studentId)
+    );
+
+    const snap = await getDocs(q);
+
+    let token = null;
+
+    snap.forEach(item => {
+
+      const data = item.data();
+
+      if(data.active === true) {
+        token = data.qrToken;
+      }
+
+    });
+
+
+    if(!token) {
+
+      const bytes = new Uint8Array(24);
+
+      crypto.getRandomValues(bytes);
+
+      token = Array.from(bytes)
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+
+
+      await addDoc(collection(db, "qrCodes"), {
+
+        studentId: studentId,
+        qrToken: token,
+        active: true,
+        createdAt: serverTimestamp()
+
+      });
+
+    }
+
+
+    const area = document.getElementById("printArea");
+
+    area.innerHTML = "";
+
+    const card = document.createElement("div");
+    card.className = "idcard";
+
+    const title = document.createElement("h2");
+    title.textContent = "ASEEM SIR MATHS CLASS";
+
+    const name = document.createElement("h3");
+    name.textContent = student.name || "";
+
+    const grade = document.createElement("p");
+    grade.textContent = student.grade || "";
+
+    const img = document.createElement("img");
+
+    img.alt = "Student QR Code";
+
+    img.src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
+      encodeURIComponent(token);
+
+    const studentID = document.createElement("p");
+
+    studentID.textContent = "Student ID: " + studentId;
+
+    const printButton = document.createElement("button");
+
+    printButton.className = "no-print";
+    printButton.textContent = "PRINT ID CARD";
+
+    printButton.onclick = () => window.print();
+
+    card.append(
+      title,
+      name,
+      grade,
+      img,
+      studentID,
+      printButton
+    );
+
+    area.appendChild(card);
+
+  } catch(error) {
+
+    alert("QR Error: " + error.message);
+
+  }
+
+}
+
+
+// ---------------- DATE AND TIME ----------------
+
+function sriLankaDate() {
+
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Asia/Colombo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }
+  ).formatToParts(new Date());
+
+  const values = {};
+
+  parts.forEach(p => {
+    values[p.type] = p.value;
+  });
+
+  return values.year + "-" +
+    values.month + "-" + values.day;
+
+}
+
+
+function sriLankaTime() {
+
+  return new Intl.DateTimeFormat(
+    "en-US",
+    {
+      timeZone: "Asia/Colombo",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    }
+  ).format(new Date());
+
+}
+
+
+// ---------------- OPEN SCANNER ----------------
+
+window.openScanner = async function() {
+
+  if(!auth.currentUser) {
+
+    alert("Please login first.");
+    return;
+
+  }
+
+  await stopScanner();
+
+  hideAllPages();
+
+  document.getElementById("scannerPage")
+    .classList.remove("hidden");
+
+  document.getElementById("scanResult").innerText =
+    "Camera is starting...";
+
+  document.getElementById("restartButton")
+    .classList.add("hidden");
+
+  await startScanner();
+
 };
 
-async function loadStudents(){
-const list=document.getElementById("studentList");
-list.textContent="Loading...";
-try{
-const snap=await getDocs(collection(db,"students"));
-list.innerHTML="";
-if(snap.empty){list.textContent="No students";return;}
-snap.forEach(d=>{
-const s=d.data();
-const card=document.createElement("div");
-card.className="student";
-const p=document.createElement("p");
-p.textContent=s.name+" | Grade "+s.grade+" | "+(s.phone||"-");
-const del=document.createElement("button");
-del.className="delete";del.textContent="DELETE";
-del.onclick=async()=>{
-if(confirm("Delete "+s.name+"?")){
-await deleteDoc(doc(db,"students",d.id));
-await loadStudents();
-}
+
+// ---------------- START CAMERA ----------------
+
+window.startScanner = async function() {
+
+  if(!auth.currentUser) return;
+
+  if(!window.Html5Qrcode) {
+
+    document.getElementById("scanResult").innerText =
+      "QR Scanner library failed to load. Check internet.";
+
+    return;
+
+  }
+
+  scanLocked = false;
+
+  document.getElementById("restartButton")
+    .classList.add("hidden");
+
+  document.getElementById("scanResult").innerText =
+    "Point camera at student's QR Code.";
+
+  try {
+
+    if(!scanner) {
+
+      scanner = new Html5Qrcode("reader");
+
+    }
+
+    await scanner.start(
+
+      { facingMode: "environment" },
+
+      {
+        fps: 10,
+        qrbox: {
+          width: 230,
+          height: 230
+        }
+      },
+
+      async (decodedText) => {
+
+        if(scanLocked) return;
+
+        scanLocked = true;
+
+        await stopScanner();
+
+        await processQRCode(decodedText);
+
+      },
+
+      () => {}
+
+    );
+
+  } catch(error) {
+
+    document.getElementById("scanResult").innerText =
+      "Camera error: " + error.message +
+      ". Allow camera permission in Chrome.";
+
+  }
+
 };
-card.append(p,del);list.append(card);
-});
-}catch(e){list.textContent=e.code+": "+e.message;}
+
+
+// ---------------- STOP CAMERA ----------------
+
+async function stopScanner() {
+
+  if(scanner) {
+
+    try {
+
+      if(scanner.isScanning) {
+
+        await scanner.stop();
+
+      }
+
+    } catch(error) {
+
+      console.log("Scanner stop:", error);
+
+    }
+
+  }
+
 }
 
-async function loadQRStudents(){
-const list=document.getElementById("qrStudentList");
-list.textContent="Loading...";
-document.getElementById("printArea").innerHTML="";
-try{
-const snap=await getDocs(collection(db,"students"));
-list.innerHTML="";
-snap.forEach(d=>{
-const s=d.data();
-const btn=document.createElement("button");
-btn.textContent=s.name+" - Grade "+s.grade;
-btn.onclick=()=>createIDCard(d.id,s);
-list.append(btn);
-});
-if(snap.empty)list.textContent="No students found";
-}catch(e){list.textContent=e.code+": "+e.message;}
+
+window.closeScanner = async function() {
+
+  await stopScanner();
+
+  hideAllPages();
+
+  document.getElementById("dashboard")
+    .classList.remove("hidden");
+
+};
+
+
+// ---------------- PROCESS QR CODE ----------------
+
+async function processQRCode(decodedText) {
+
+  const result =
+    document.getElementById("scanResult");
+
+  try {
+
+    if(!auth.currentUser) {
+
+      result.innerText = "Please login again.";
+      return;
+
+    }
+
+
+    // Find QR token
+
+    const q = query(
+      collection(db, "qrCodes"),
+      where("qrToken", "==", decodedText)
+    );
+
+    const qrSnap = await getDocs(q);
+
+    if(qrSnap.empty) {
+
+      result.innerText = "Invalid QR Code!";
+      return;
+
+    }
+
+    if(qrSnap.size !== 1) {
+
+      result.innerText = "Duplicate QR token. Contact admin.";
+      return;
+
+    }
+
+
+    const qrData = qrSnap.docs[0].data();
+
+    if(qrData.active !== true) {
+
+      result.innerText = "This QR Code is inactive.";
+      return;
+
+    }
+
+
+    const studentId = qrData.studentId;
+
+    const studentRef = doc(db, "students", studentId);
+
+    const studentSnap = await getDoc(studentRef);
+
+    if(!studentSnap.exists()) {
+
+      result.innerText = "Student not found.";
+      return;
+
+    }
+
+    const student = studentSnap.data();
+
+    if(student.active === false) {
+
+      result.innerText = "Student is inactive.";
+      return;
+
+    }
+
+
+    const date = sriLankaDate();
+    const time = sriLankaTime();
+
+    const attendanceId = studentId + "_" + date;
+
+    const attendanceRef =
+      doc(db, "attendance", attendanceId);
+
+
+    // Atomic Arrival / Departure update
+
+    const action = await runTransaction(
+      db,
+      async transaction => {
+
+        const attendanceSnap =
+          await transaction.get(attendanceRef);
+
+        if(!attendanceSnap.exists()) {
+
+          transaction.set(attendanceRef, {
+
+            studentId: studentId,
+            studentName: student.name || "",
+            grade: student.grade || "",
+            date: date,
+            arrival: time,
+            departure: "",
+            status: "present",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+
+          });
+
+          return "arrival";
+
+        }
+
+
+        const oldData = attendanceSnap.data();
+
+        if(!oldData.arrival) {
+
+          transaction.update(attendanceRef, {
+
+            arrival: time,
+            status: "present",
+            updatedAt: serverTimestamp()
+
+          });
+
+          return "arrival";
+
+        }
+
+
+        if(!oldData.departure) {
+
+          transaction.update(attendanceRef, {
+
+            departure: time,
+            updatedAt: serverTimestamp()
+
+          });
+
+          return "departure";
+
+        }
+
+
+        return "completed";
+
+      }
+    );
+
+
+    if(action === "arrival") {
+
+      result.innerText =
+        "ARRIVAL RECORDED\n" +
+        student.name + "\n" +
+        student.grade + "\n" +
+        date + " | " + time;
+
+    } else if(action === "departure") {
+
+      result.innerText =
+        "DEPARTURE RECORDED\n" +
+        student.name + "\n" +
+        student.grade + "\n" +
+        date + " | " + time;
+
+    } else {
+
+      result.innerText =
+        "Already completed today!\n" +
+        student.name + "\n" +
+        student.grade;
+
+    }
+
+
+  } catch(error) {
+
+    result.innerText =
+      "Error: " + error.message;
+
+  } finally {
+
+    document.getElementById("restartButton")
+      .classList.remove("hidden");
+
+  }
+
 }
 
-async function createIDCard(studentId,s){
-const area=document.getElementById("printArea");
-area.innerHTML="Creating QR Code...";
-try{
-const q=collection(db,"qrCodes");
-const old=await getDocs(query(q,where("studentId","==",studentId)));
-let token;
-if(!old.empty){
-token=old.docs[0].data().qrToken;
-}else{
-const bytes=new Uint8Array(24);
-crypto.getRandomValues(bytes);
-token=Array.from(bytes).map(b=>b.toString(16).padStart(2,"0")).join("");
-await addDoc(q,{
-studentId:studentId,
-qrToken:token,
-active:true,
-createdAt:serverTimestamp()
-});
+
+// ---------------- ATTENDANCE RECORDS ----------------
+
+async function loadAttendance() {
+
+  const box =
+    document.getElementById("attendanceList");
+
+  box.innerHTML = "Loading attendance...";
+
+  try {
+
+    const snap =
+      await getDocs(collection(db, "attendance"));
+
+    box.innerHTML = "";
+
+    const records = [];
+
+    snap.forEach(item => {
+
+      records.push(item.data());
+
+    });
+
+    records.sort((a, b) => {
+
+      return (b.date || "").localeCompare(a.date || "");
+
+    });
+
+
+    if(records.length === 0) {
+
+      box.innerText = "No attendance records yet.";
+      return;
+
+    }
+
+
+    records.forEach(a => {
+
+      const div = document.createElement("div");
+
+      div.className = "card";
+
+      const title = document.createElement("b");
+
+      title.textContent =
+        a.studentName || a.studentId || "Student";
+
+      const details = document.createElement("p");
+
+      details.textContent =
+        (a.grade || "") +
+        " | Date: " + (a.date || "") +
+        " | Arrival: " + (a.arrival || "-") +
+        " | Departure: " + (a.departure || "-");
+
+      div.append(title, details);
+
+      box.appendChild(div);
+
+    });
+
+
+  } catch(error) {
+
+    box.innerText = "Error: " + error.message;
+
+  }
+
 }
-const url="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(token);
-area.innerHTML="";
-const card=document.createElement("div");
-card.className="idcard";
-const title=document.createElement("h2");
-title.textContent="ASEEM SIR MATHS CLASS";
-const name=document.createElement("h3");
-name.textContent=s.name;
-const grade=document.createElement("p");
-grade.textContent="GRADE "+s.grade;
-const qr=document.createElement("img");
-qr.src=url;
-qr.alt="Student QR Code";
-const id=document.createElement("p");
-id.textContent="STUDENT ID: "+studentId;
-const print=document.createElement("button");
-print.textContent="PRINT ID CARD";
-print.onclick=()=>window.print();
-card.append(title,name,grade,qr,id,print);
-area.append(card);
-}catch(e){area.textContent=e.code+": "+e.message;}
-}
+
 </script>
+
 </body>
 </html>
