@@ -5,1051 +5,687 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASEEM SIR MATHS CLASS</title>
-
 <script src="https://unpkg.com/html5-qrcode"></script>
-
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  margin: 0;
-  padding: 15px;
-}
-.container {
-  max-width: 600px;
-  margin: auto;
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-}
-h2 { text-align: center; color: #1e3a8a; }
-input, select, button {
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0;
-  box-sizing: border-box;
-  border-radius: 7px;
-  border: 1px solid #ccc;
-  font-size: 16px;
-}
-button {
-  background: #1d4ed8;
-  color: white;
-  border: none;
-  font-weight: bold;
-}
-button.secondary { background: #475569; }
-button.danger { background: #dc2626; }
-.hidden { display: none !important; }
-.card {
-  background: #f8fafc;
-  padding: 12px;
-  margin: 10px 0;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.idcard {
-  border: 2px solid #1d4ed8;
-  padding: 15px;
-  margin: 15px 0;
-  text-align: center;
-  border-radius: 12px;
-}
-.idcard img {
-  width: 220px;
-  max-width: 100%;
-}
-#reader {
-  width: 100%;
-  margin-top: 15px;
-}
-.status {
-  padding: 12px;
-  margin: 10px 0;
-  border-radius: 8px;
-  background: #e0f2fe;
-  text-align: center;
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-@media print {
-  body * { visibility: hidden; }
-  #printArea, #printArea * { visibility: visible; }
-  #printArea {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-  }
-  .no-print { display: none !important; }
-}
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:15px}
+.container{max-width:650px;margin:auto;background:white;padding:20px;border-radius:12px}
+h2{text-align:center;color:#1e3a8a}
+input,select,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border-radius:7px;border:1px solid #ccc;font-size:16px}
+button{background:#1d4ed8;color:white;border:none;font-weight:bold}
+button.secondary{background:#475569}
+button.danger{background:#dc2626}
+.hidden{display:none!important}
+.card{background:#f8fafc;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:8px}
+.idcard{border:2px solid #1d4ed8;padding:15px;margin:15px 0;text-align:center;border-radius:12px}
+.idcard img{width:220px;max-width:100%}
+#reader{width:100%;margin-top:15px}
+.status{padding:12px;margin:10px 0;border-radius:8px;background:#e0f2fe;text-align:center;font-weight:bold;white-space:pre-line;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#e2e8f0}
+.tableWrap{overflow-x:auto}
+.summary{background:#eff6ff;padding:12px;border-radius:8px;margin:10px 0}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <h2>ASEEM SIR MATHS CLASS</h2>
 
-<!-- LOGIN -->
 <div id="loginPage">
-  <h3>Admin Login</h3>
-  <input type="email" id="email" placeholder="Admin Email">
-  <input type="password" id="password" placeholder="Password">
-  <button onclick="login()">LOGIN</button>
-  <p id="loginMessage"></p>
+<h3>Admin Login</h3>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="loginMessage"></p>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
-  <h3>Welcome Admin!</h3>
-  <button onclick="showPage('studentsPage')">STUDENT MANAGEMENT</button>
-  <button onclick="showPage('qrPage')">QR CODE ID CARDS</button>
-  <button onclick="openScanner()">QR ATTENDANCE SCANNER</button>
-  <button onclick="showPage('attendancePage')">ATTENDANCE RECORDS</button>
-  <button class="danger" onclick="logout()">LOGOUT</button>
+<h3>Welcome Admin!</h3>
+<button onclick="showPage('studentsPage')">STUDENT MANAGEMENT</button>
+<button onclick="showPage('qrPage')">QR CODE ID CARDS</button>
+<button onclick="openScanner()">QR ATTENDANCE SCANNER</button>
+<button onclick="showPage('attendancePage')">ATTENDANCE RECORDS</button>
+<button onclick="showPage('monthlyPage')">MONTHLY ATTENDANCE REPORT</button>
+<button onclick="showPage('holidayPage')">HOLIDAY MANAGEMENT</button>
+<button class="danger" onclick="logout()">LOGOUT</button>
 </div>
 
-<!-- STUDENTS -->
 <div id="studentsPage" class="hidden">
-  <h3>Student Management</h3>
-
-  <input id="studentName" placeholder="Student Name">
-
-  <select id="studentGrade">
-    <option value="">Select Grade</option>
-    <option>Grade 8</option>
-    <option>Grade 9</option>
-    <option>Grade 10</option>
-    <option>Grade 11</option>
-  </select>
-
-  <input id="studentPhone" placeholder="Student Phone Number">
-  <input id="parentPhone" placeholder="Parent Phone Number">
-
-  <button onclick="saveStudent()">SAVE STUDENT</button>
-
-  <h3>Student List</h3>
-  <div id="studentList"></div>
-  <button class="secondary" onclick="showPage('dashboard')">BACK</button>
+<h3>Student Management</h3>
+<input id="studentName" placeholder="Student Name">
+<select id="studentGrade">
+<option value="">Select Grade</option>
+<option>Grade 8</option>
+<option>Grade 9</option>
+<option>Grade 10</option>
+<option>Grade 11</option>
+</select>
+<input id="studentPhone" placeholder="Student Phone Number">
+<input id="parentPhone" placeholder="Parent Phone Number">
+<button onclick="saveStudent()">SAVE STUDENT</button>
+<h3>Student List</h3>
+<div id="studentList"></div>
+<button class="secondary" onclick="showPage('dashboard')">BACK</button>
 </div>
 
-<!-- QR CARDS -->
 <div id="qrPage" class="hidden">
-  <h3>QR Code ID Cards</h3>
-  <div id="qrStudentList"></div>
-  <div id="printArea"></div>
-  <button class="secondary" onclick="showPage('dashboard')">BACK</button>
+<h3>QR Code ID Cards</h3>
+<div id="qrStudentList"></div>
+<div id="printArea"></div>
+<button class="secondary" onclick="showPage('dashboard')">BACK</button>
 </div>
 
-<!-- SCANNER -->
 <div id="scannerPage" class="hidden">
-  <h3>QR Attendance Scanner</h3>
-  <p>Scan the student's QR ID Card.</p>
-
-  <div id="reader"></div>
-  <div id="scanResult" class="status">
-    Camera is starting...
-  </div>
-
-  <button id="restartButton" class="hidden"
-          onclick="startScanner()">
-    SCAN NEXT STUDENT
-  </button>
-
-  <button class="secondary" onclick="closeScanner()">
-    BACK
-  </button>
+<h3>QR Attendance Scanner</h3>
+<p>Scan the student's QR ID Card.</p>
+<div id="reader"></div>
+<div id="scanResult" class="status">Camera is starting...</div>
+<button id="restartButton" class="hidden" onclick="startScanner()">SCAN NEXT STUDENT</button>
+<button class="secondary" onclick="closeScanner()">BACK</button>
 </div>
 
-<!-- ATTENDANCE -->
 <div id="attendancePage" class="hidden">
-  <h3>Attendance Records</h3>
-  <div id="attendanceList"></div>
-  <button class="secondary" onclick="showPage('dashboard')">
-    BACK
-  </button>
+<h3>Attendance Records</h3>
+<div id="attendanceList"></div>
+<button class="secondary" onclick="showPage('dashboard')">BACK</button>
+</div>
+
+<div id="monthlyPage" class="hidden">
+<h3>Monthly Attendance Report</h3>
+<label>Select Grade</label>
+<select id="reportGrade">
+<option value="Grade 8">Grade 8</option>
+<option value="Grade 9">Grade 9</option>
+<option value="Grade 10">Grade 10</option>
+<option value="Grade 11">Grade 11</option>
+</select>
+<label>Select Month</label>
+<input type="month" id="reportMonth">
+<button onclick="generateReport()">VIEW REPORT</button>
+<button class="secondary" onclick="downloadCSV()">DOWNLOAD EXCEL CSV</button>
+<div id="reportSummary" class="summary hidden"></div>
+<div id="reportResult"></div>
+<button class="secondary" onclick="showPage('dashboard')">BACK</button>
+</div>
+
+<!-- HOLIDAY MANAGEMENT -->
+<div id="holidayPage" class="hidden">
+<h3>Holiday Management</h3>
+<p>Add a special holiday for all grades.</p>
+<label>Holiday Date</label>
+<input type="date" id="holidayDate">
+<label>Holiday Reason</label>
+<input type="text" id="holidayReason" placeholder="Enter holiday reason">
+<button onclick="saveHoliday()">SAVE HOLIDAY</button>
+<h3>Saved Holidays</h3>
+<div id="holidayList">Loading...</div>
+<button class="secondary" onclick="showPage('dashboard')">BACK</button>
 </div>
 
 </div>
 
 <script type="module">
-
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
-} from
-"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
+getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  getDocs,
-  getDoc,
-  doc,
-  query,
-  where,
-  deleteDoc,
-  serverTimestamp,
-  runTransaction
-} from
-"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+getFirestore,collection,addDoc,getDocs,getDoc,doc,query,
+where,deleteDoc,serverTimestamp,runTransaction
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
-  authDomain: "aseem-maths-attendance.firebaseapp.com",
-  projectId: "aseem-maths-attendance",
-  storageBucket: "aseem-maths-attendance.firebasestorage.app",
-  messagingSenderId: "985494808484",
-  appId: "1:985494808484:web:6f078719f69b3007054331"
+const firebaseConfig={
+apiKey:"AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
+authDomain:"aseem-maths-attendance.firebaseapp.com",
+projectId:"aseem-maths-attendance",
+storageBucket:"aseem-maths-attendance.firebasestorage.app",
+messagingSenderId:"985494808484",
+appId:"1:985494808484:web:6f078719f69b3007054331"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-let scanner = null;
-let scanLocked = false;
+let scanner=null;
+let scanLocked=false;
+let lastReportRows=[];
+let lastReportGrade="";
+let lastReportMonth="";
 
-
-// ---------------- LOGIN ----------------
-
-window.login = async function() {
-
-  const email =
-    document.getElementById("email").value.trim();
-
-  const password =
-    document.getElementById("password").value;
-
-  try {
-
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    document.getElementById("loginMessage").innerText = "";
-
-  } catch(error) {
-
-    document.getElementById("loginMessage").innerText =
-      "Login failed: " + error.message;
-
-  }
-
+window.login=async function(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+try{
+await signInWithEmailAndPassword(auth,email,password);
+document.getElementById("loginMessage").innerText="";
+}catch(error){
+document.getElementById("loginMessage").innerText="Login failed: "+error.message;
+}
 };
 
-
-window.logout = async function() {
-
-  await stopScanner();
-  await signOut(auth);
-
+window.logout=async function(){
+await stopScanner();
+await signOut(auth);
 };
 
-
-// ---------------- PAGE CONTROL ----------------
-
-function hideAllPages() {
-
-  [
-    "dashboard",
-    "studentsPage",
-    "qrPage",
-    "scannerPage",
-    "attendancePage"
-  ].forEach(id => {
-
-    document.getElementById(id).classList.add("hidden");
-
-  });
-
+function hideAllPages(){
+["dashboard","studentsPage","qrPage","scannerPage","attendancePage","monthlyPage","holidayPage"]
+.forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
 
-
-window.showPage = async function(page) {
-
-  await stopScanner();
-
-  hideAllPages();
-
-  document.getElementById(page).classList.remove("hidden");
-
-  if(page === "studentsPage") {
-    await loadStudents();
-  }
-
-  if(page === "qrPage") {
-    await loadQRStudents();
-  }
-
-  if(page === "attendancePage") {
-    await loadAttendance();
-  }
-
-};
-
-
-// ---------------- AUTH STATE ----------------
-
-onAuthStateChanged(auth, user => {
-
-  document.getElementById("loginPage")
-    .classList.toggle("hidden", !!user);
-
-  document.getElementById("dashboard")
-    .classList.toggle("hidden", !user);
-
-  if(user) {
-
-    showPage("dashboard");
-
-  } else {
-
-    stopScanner();
-    hideAllPages();
-
-    document.getElementById("loginPage")
-      .classList.remove("hidden");
-
-  }
-
+onAuthStateChanged(auth,user=>{
+document.getElementById("loginPage").classList.toggle("hidden",!!user);
+document.getElementById("dashboard").classList.toggle("hidden",!user);
+if(user){showPage("dashboard");}
+else{
+stopScanner();
+hideAllPages();
+document.getElementById("loginPage").classList.remove("hidden");
+}
 });
 
-
-// ---------------- SAVE STUDENT ----------------
-
-window.saveStudent = async function() {
-
-  const name =
-    document.getElementById("studentName").value.trim();
-
-  const grade =
-    document.getElementById("studentGrade").value;
-
-  const phone =
-    document.getElementById("studentPhone").value.trim();
-
-  const parentPhone =
-    document.getElementById("parentPhone").value.trim();
-
-
-  if(!name || !grade) {
-
-    alert("Please enter student name and grade.");
-    return;
-
-  }
-
-
-  try {
-
-    await addDoc(collection(db, "students"), {
-
-      name: name,
-      grade: grade,
-      phone: phone,
-      parentPhone: parentPhone,
-      active: true,
-      createdAt: serverTimestamp()
-
-    });
-
-
-    alert("Student saved successfully!");
-
-    document.getElementById("studentName").value = "";
-    document.getElementById("studentGrade").value = "";
-    document.getElementById("studentPhone").value = "";
-    document.getElementById("parentPhone").value = "";
-
-    await loadStudents();
-
-  } catch(error) {
-
-    alert("Error: " + error.message);
-
-  }
-
+window.showPage=async function(page){
+await stopScanner();
+hideAllPages();
+document.getElementById(page).classList.remove("hidden");
+if(page==="studentsPage")await loadStudents();
+if(page==="qrPage")await loadQRStudents();
+if(page==="attendancePage")await loadAttendance();
+if(page==="monthlyPage")setDefaultReportMonth();
+if(page==="holidayPage")await loadHolidays();
 };
 
-
-// ---------------- STUDENT LIST ----------------
-
-async function loadStudents() {
-
-  const box = document.getElementById("studentList");
-
-  box.innerHTML = "Loading...";
-
-  try {
-
-    const snap =
-      await getDocs(collection(db, "students"));
-
-    box.innerHTML = "";
-
-    snap.forEach(item => {
-
-      const s = item.data();
-
-      const div = document.createElement("div");
-      div.className = "card";
-
-      const title = document.createElement("b");
-      title.textContent = s.name || "No name";
-
-      const details = document.createElement("p");
-
-      details.textContent =
-        (s.grade || "") +
-        " | Student: " + (s.phone || "") +
-        " | Parent: " + (s.parentPhone || "");
-
-      const del = document.createElement("button");
-
-      del.className = "danger";
-      del.textContent = "DELETE STUDENT";
-
-      del.onclick = () => deleteStudent(item.id);
-
-      div.append(title, details, del);
-
-      box.appendChild(div);
-
-    });
-
-  } catch(error) {
-
-    box.innerText = error.message;
-
-  }
-
-}
-
-
-async function deleteStudent(id) {
-
-  if(!confirm("Delete this student?")) return;
-
-  try {
-
-    await deleteDoc(doc(db, "students", id));
-
-    await loadStudents();
-
-  } catch(error) {
-
-    alert(error.message);
-
-  }
-
-}
-
-
-// ---------------- QR STUDENT LIST ----------------
-
-async function loadQRStudents() {
-
-  const box = document.getElementById("qrStudentList");
-
-  box.innerHTML = "Loading students...";
-
-  try {
-
-    const snap =
-      await getDocs(collection(db, "students"));
-
-    box.innerHTML = "";
-
-    snap.forEach(item => {
-
-      const s = item.data();
-
-      const div = document.createElement("div");
-      div.className = "card";
-
-      const name = document.createElement("b");
-
-      name.textContent =
-        (s.name || "") + " - " + (s.grade || "");
-
-      const button = document.createElement("button");
-
-      button.textContent = "CREATE / VIEW ID CARD";
-
-      button.onclick = () => createIDCard(item.id, s);
-
-      div.append(name, button);
-
-      box.appendChild(div);
-
-    });
-
-  } catch(error) {
-
-    box.innerText = error.message;
-
-  }
-
-}
-
-
-// ---------------- CREATE QR ID CARD ----------------
-
-async function createIDCard(studentId, student) {
-
-  try {
-
-    const q = query(
-      collection(db, "qrCodes"),
-      where("studentId", "==", studentId)
-    );
-
-    const snap = await getDocs(q);
-
-    let token = null;
-
-    snap.forEach(item => {
-
-      const data = item.data();
-
-      if(data.active === true) {
-        token = data.qrToken;
-      }
-
-    });
-
-
-    if(!token) {
-
-      const bytes = new Uint8Array(24);
-
-      crypto.getRandomValues(bytes);
-
-      token = Array.from(bytes)
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-
-
-      await addDoc(collection(db, "qrCodes"), {
-
-        studentId: studentId,
-        qrToken: token,
-        active: true,
-        createdAt: serverTimestamp()
-
-      });
-
-    }
-
-
-    const area = document.getElementById("printArea");
-
-    area.innerHTML = "";
-
-    const card = document.createElement("div");
-    card.className = "idcard";
-
-    const title = document.createElement("h2");
-    title.textContent = "ASEEM SIR MATHS CLASS";
-
-    const name = document.createElement("h3");
-    name.textContent = student.name || "";
-
-    const grade = document.createElement("p");
-    grade.textContent = student.grade || "";
-
-    const img = document.createElement("img");
-
-    img.alt = "Student QR Code";
-
-    img.src =
-      "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
-      encodeURIComponent(token);
-
-    const studentID = document.createElement("p");
-
-    studentID.textContent = "Student ID: " + studentId;
-
-    const printButton = document.createElement("button");
-
-    printButton.className = "no-print";
-    printButton.textContent = "PRINT ID CARD";
-
-    printButton.onclick = () => window.print();
-
-    card.append(
-      title,
-      name,
-      grade,
-      img,
-      studentID,
-      printButton
-    );
-
-    area.appendChild(card);
-
-  } catch(error) {
-
-    alert("QR Error: " + error.message);
-
-  }
-
-}
-
-
-// ---------------- DATE AND TIME ----------------
-
-function sriLankaDate() {
-
-  const parts = new Intl.DateTimeFormat(
-    "en-CA",
-    {
-      timeZone: "Asia/Colombo",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }
-  ).formatToParts(new Date());
-
-  const values = {};
-
-  parts.forEach(p => {
-    values[p.type] = p.value;
-  });
-
-  return values.year + "-" +
-    values.month + "-" + values.day;
-
-}
-
-
-function sriLankaTime() {
-
-  return new Intl.DateTimeFormat(
-    "en-US",
-    {
-      timeZone: "Asia/Colombo",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true
-    }
-  ).format(new Date());
-
-}
-
-
-// ---------------- OPEN SCANNER ----------------
-
-window.openScanner = async function() {
-
-  if(!auth.currentUser) {
-
-    alert("Please login first.");
-    return;
-
-  }
-
-  await stopScanner();
-
-  hideAllPages();
-
-  document.getElementById("scannerPage")
-    .classList.remove("hidden");
-
-  document.getElementById("scanResult").innerText =
-    "Camera is starting...";
-
-  document.getElementById("restartButton")
-    .classList.add("hidden");
-
-  await startScanner();
-
+window.saveStudent=async function(){
+const name=document.getElementById("studentName").value.trim();
+const grade=document.getElementById("studentGrade").value;
+const phone=document.getElementById("studentPhone").value.trim();
+const parentPhone=document.getElementById("parentPhone").value.trim();
+if(!name||!grade){alert("Please enter student name and grade.");return;}
+try{
+await addDoc(collection(db,"students"),{
+name,grade,phone,parentPhone,active:true,createdAt:serverTimestamp()
+});
+alert("Student saved successfully!");
+document.getElementById("studentName").value="";
+document.getElementById("studentGrade").value="";
+document.getElementById("studentPhone").value="";
+document.getElementById("parentPhone").value="";
+await loadStudents();
+}catch(error){alert("Error: "+error.message);}
 };
 
+async function loadStudents(){
+const box=document.getElementById("studentList");
+box.innerHTML="Loading...";
+try{
+const snap=await getDocs(collection(db,"students"));
+box.innerHTML="";
+snap.forEach(item=>{
+const s=item.data();
+const div=document.createElement("div");
+div.className="card";
+const title=document.createElement("b");
+title.textContent=s.name||"No name";
+const details=document.createElement("p");
+details.textContent=(s.grade||"")+" | Student: "+(s.phone||"")+" | Parent: "+(s.parentPhone||"");
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="DELETE STUDENT";
+del.onclick=()=>deleteStudent(item.id);
+div.append(title,details,del);
+box.appendChild(div);
+});
+}catch(error){box.innerText=error.message;}
+}
 
-// ---------------- START CAMERA ----------------
+async function deleteStudent(id){
+if(!confirm("Delete this student?"))return;
+try{
+await deleteDoc(doc(db,"students",id));
+await loadStudents();
+}catch(error){alert(error.message);}
+}
 
-window.startScanner = async function() {
+async function loadQRStudents(){
+const box=document.getElementById("qrStudentList");
+box.innerHTML="Loading students...";
+try{
+const snap=await getDocs(collection(db,"students"));
+box.innerHTML="";
+snap.forEach(item=>{
+const s=item.data();
+const div=document.createElement("div");
+div.className="card";
+const name=document.createElement("b");
+name.textContent=(s.name||"")+" - "+(s.grade||"");
+const button=document.createElement("button");
+button.textContent="CREATE / VIEW ID CARD";
+button.onclick=()=>createIDCard(item.id,s);
+div.append(name,button);
+box.appendChild(div);
+});
+}catch(error){box.innerText=error.message;}
+}
 
-  if(!auth.currentUser) return;
+async function createIDCard(studentId,student){
+try{
+const q=query(collection(db,"qrCodes"),where("studentId","==",studentId));
+const snap=await getDocs(q);
+let token=null;
+snap.forEach(item=>{
+const data=item.data();
+if(data.active===true)token=data.qrToken;
+});
+if(!token){
+const bytes=new Uint8Array(24);
+crypto.getRandomValues(bytes);
+token=Array.from(bytes).map(b=>b.toString(16).padStart(2,"0")).join("");
+await addDoc(collection(db,"qrCodes"),{
+studentId,qrToken:token,active:true,createdAt:serverTimestamp()
+});
+}
+const area=document.getElementById("printArea");
+area.innerHTML="";
+const card=document.createElement("div");
+card.className="idcard";
+const title=document.createElement("h2");
+title.textContent="ASEEM SIR MATHS CLASS";
+const name=document.createElement("h3");
+name.textContent=student.name||"";
+const grade=document.createElement("p");
+grade.textContent=student.grade||"";
+const img=document.createElement("img");
+img.alt="Student QR Code";
+img.src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(token);
+const studentID=document.createElement("p");
+studentID.textContent="Student ID: "+studentId;
+const printButton=document.createElement("button");
+printButton.className="no-print";
+printButton.textContent="PRINT ID CARD";
+printButton.onclick=()=>window.print();
+card.append(title,name,grade,img,studentID,printButton);
+area.appendChild(card);
+}catch(error){alert("QR Error: "+error.message);}
+}
 
-  if(!window.Html5Qrcode) {
+function sriLankaDate(){
+const parts=new Intl.DateTimeFormat("en-CA",{
+timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"
+}).formatToParts(new Date());
+const v={};
+parts.forEach(p=>v[p.type]=p.value);
+return v.year+"-"+v.month+"-"+v.day;
+}
 
-    document.getElementById("scanResult").innerText =
-      "QR Scanner library failed to load. Check internet.";
+function sriLankaTime(){
+return new Intl.DateTimeFormat("en-US",{
+timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit",hour12:true
+}).format(new Date());
+}
 
-    return;
-
-  }
-
-  scanLocked = false;
-
-  document.getElementById("restartButton")
-    .classList.add("hidden");
-
-  document.getElementById("scanResult").innerText =
-    "Point camera at student's QR Code.";
-
-  try {
-
-    if(!scanner) {
-
-      scanner = new Html5Qrcode("reader");
-
-    }
-
-    await scanner.start(
-
-      { facingMode: "environment" },
-
-      {
-        fps: 10,
-        qrbox: {
-          width: 230,
-          height: 230
-        }
-      },
-
-      async (decodedText) => {
-
-        if(scanLocked) return;
-
-        scanLocked = true;
-
-        await stopScanner();
-
-        await processQRCode(decodedText);
-
-      },
-
-      () => {}
-
-    );
-
-  } catch(error) {
-
-    document.getElementById("scanResult").innerText =
-      "Camera error: " + error.message +
-      ". Allow camera permission in Chrome.";
-
-  }
-
+window.openScanner=async function(){
+if(!auth.currentUser){alert("Please login first.");return;}
+await stopScanner();
+hideAllPages();
+document.getElementById("scannerPage").classList.remove("hidden");
+document.getElementById("scanResult").innerText="Camera is starting...";
+document.getElementById("restartButton").classList.add("hidden");
+await startScanner();
 };
 
-
-// ---------------- STOP CAMERA ----------------
-
-async function stopScanner() {
-
-  if(scanner) {
-
-    try {
-
-      if(scanner.isScanning) {
-
-        await scanner.stop();
-
-      }
-
-    } catch(error) {
-
-      console.log("Scanner stop:", error);
-
-    }
-
-  }
-
+window.startScanner=async function(){
+if(!auth.currentUser)return;
+if(!window.Html5Qrcode){
+document.getElementById("scanResult").innerText="Scanner library failed to load. Check internet.";
+return;
 }
-
-
-window.closeScanner = async function() {
-
-  await stopScanner();
-
-  hideAllPages();
-
-  document.getElementById("dashboard")
-    .classList.remove("hidden");
-
+scanLocked=false;
+document.getElementById("restartButton").classList.add("hidden");
+document.getElementById("scanResult").innerText="Point camera at student's QR Code.";
+try{
+if(!scanner)scanner=new Html5Qrcode("reader");
+await scanner.start(
+{facingMode:"environment"},
+{fps:10,qrbox:{width:230,height:230}},
+async decodedText=>{
+if(scanLocked)return;
+scanLocked=true;
+await stopScanner();
+await processQRCode(decodedText);
+},
+()=>{}
+);
+}catch(error){
+document.getElementById("scanResult").innerText="Camera error: "+error.message+". Allow camera permission in Chrome.";
+}
 };
 
-
-// ---------------- PROCESS QR CODE ----------------
-
-async function processQRCode(decodedText) {
-
-  const result =
-    document.getElementById("scanResult");
-
-  try {
-
-    if(!auth.currentUser) {
-
-      result.innerText = "Please login again.";
-      return;
-
-    }
-
-
-    // Find QR token
-
-    const q = query(
-      collection(db, "qrCodes"),
-      where("qrToken", "==", decodedText)
-    );
-
-    const qrSnap = await getDocs(q);
-
-    if(qrSnap.empty) {
-
-      result.innerText = "Invalid QR Code!";
-      return;
-
-    }
-
-    if(qrSnap.size !== 1) {
-
-      result.innerText = "Duplicate QR token. Contact admin.";
-      return;
-
-    }
-
-
-    const qrData = qrSnap.docs[0].data();
-
-    if(qrData.active !== true) {
-
-      result.innerText = "This QR Code is inactive.";
-      return;
-
-    }
-
-
-    const studentId = qrData.studentId;
-
-    const studentRef = doc(db, "students", studentId);
-
-    const studentSnap = await getDoc(studentRef);
-
-    if(!studentSnap.exists()) {
-
-      result.innerText = "Student not found.";
-      return;
-
-    }
-
-    const student = studentSnap.data();
-
-    if(student.active === false) {
-
-      result.innerText = "Student is inactive.";
-      return;
-
-    }
-
-
-    const date = sriLankaDate();
-    const time = sriLankaTime();
-
-    const attendanceId = studentId + "_" + date;
-
-    const attendanceRef =
-      doc(db, "attendance", attendanceId);
-
-
-    // Atomic Arrival / Departure update
-
-    const action = await runTransaction(
-      db,
-      async transaction => {
-
-        const attendanceSnap =
-          await transaction.get(attendanceRef);
-
-        if(!attendanceSnap.exists()) {
-
-          transaction.set(attendanceRef, {
-
-            studentId: studentId,
-            studentName: student.name || "",
-            grade: student.grade || "",
-            date: date,
-            arrival: time,
-            departure: "",
-            status: "present",
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-
-          });
-
-          return "arrival";
-
-        }
-
-
-        const oldData = attendanceSnap.data();
-
-        if(!oldData.arrival) {
-
-          transaction.update(attendanceRef, {
-
-            arrival: time,
-            status: "present",
-            updatedAt: serverTimestamp()
-
-          });
-
-          return "arrival";
-
-        }
-
-
-        if(!oldData.departure) {
-
-          transaction.update(attendanceRef, {
-
-            departure: time,
-            updatedAt: serverTimestamp()
-
-          });
-
-          return "departure";
-
-        }
-
-
-        return "completed";
-
-      }
-    );
-
-
-    if(action === "arrival") {
-
-      result.innerText =
-        "ARRIVAL RECORDED\n" +
-        student.name + "\n" +
-        student.grade + "\n" +
-        date + " | " + time;
-
-    } else if(action === "departure") {
-
-      result.innerText =
-        "DEPARTURE RECORDED\n" +
-        student.name + "\n" +
-        student.grade + "\n" +
-        date + " | " + time;
-
-    } else {
-
-      result.innerText =
-        "Already completed today!\n" +
-        student.name + "\n" +
-        student.grade;
-
-    }
-
-
-  } catch(error) {
-
-    result.innerText =
-      "Error: " + error.message;
-
-  } finally {
-
-    document.getElementById("restartButton")
-      .classList.remove("hidden");
-
-  }
-
+async function stopScanner(){
+if(scanner){
+try{if(scanner.isScanning)await scanner.stop();}
+catch(error){console.log("Scanner stop:",error);}
+}
 }
 
+window.closeScanner=async function(){
+await stopScanner();
+hideAllPages();
+document.getElementById("dashboard").classList.remove("hidden");
+};
 
-// ---------------- ATTENDANCE RECORDS ----------------
-
-async function loadAttendance() {
-
-  const box =
-    document.getElementById("attendanceList");
-
-  box.innerHTML = "Loading attendance...";
-
-  try {
-
-    const snap =
-      await getDocs(collection(db, "attendance"));
-
-    box.innerHTML = "";
-
-    const records = [];
-
-    snap.forEach(item => {
-
-      records.push(item.data());
-
-    });
-
-    records.sort((a, b) => {
-
-      return (b.date || "").localeCompare(a.date || "");
-
-    });
-
-
-    if(records.length === 0) {
-
-      box.innerText = "No attendance records yet.";
-      return;
-
-    }
-
-
-    records.forEach(a => {
-
-      const div = document.createElement("div");
-
-      div.className = "card";
-
-      const title = document.createElement("b");
-
-      title.textContent =
-        a.studentName || a.studentId || "Student";
-
-      const details = document.createElement("p");
-
-      details.textContent =
-        (a.grade || "") +
-        " | Date: " + (a.date || "") +
-        " | Arrival: " + (a.arrival || "-") +
-        " | Departure: " + (a.departure || "-");
-
-      div.append(title, details);
-
-      box.appendChild(div);
-
-    });
-
-
-  } catch(error) {
-
-    box.innerText = "Error: " + error.message;
-
-  }
-
+async function processQRCode(decodedText){
+const result=document.getElementById("scanResult");
+try{
+if(!auth.currentUser){result.innerText="Please login again.";return;}
+const q=query(collection(db,"qrCodes"),where("qrToken","==",decodedText));
+const qrSnap=await getDocs(q);
+if(qrSnap.empty){result.innerText="Invalid QR Code!";return;}
+if(qrSnap.size!==1){result.innerText="Duplicate QR token. Contact admin.";return;}
+const qrData=qrSnap.docs[0].data();
+if(qrData.active!==true){result.innerText="This QR Code is inactive.";return;}
+const studentId=qrData.studentId;
+const studentSnap=await getDoc(doc(db,"students",studentId));
+if(!studentSnap.exists()){result.innerText="Student not found.";return;}
+const student=studentSnap.data();
+if(student.active===false){result.innerText="Student is inactive.";return;}
+const date=sriLankaDate();
+const time=sriLankaTime();
+const attendanceRef=doc(db,"attendance",studentId+"_"+date);
+const action=await runTransaction(db,async transaction=>{
+const attendanceSnap=await transaction.get(attendanceRef);
+if(!attendanceSnap.exists()){
+transaction.set(attendanceRef,{
+studentId,studentName:student.name||"",grade:student.grade||"",
+date,arrival:time,departure:"",status:"present",
+createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+});
+return "arrival";
+}
+const old=attendanceSnap.data();
+if(!old.arrival){
+transaction.update(attendanceRef,{arrival:time,status:"present",updatedAt:serverTimestamp()});
+return "arrival";
+}
+if(!old.departure){
+transaction.update(attendanceRef,{departure:time,updatedAt:serverTimestamp()});
+return "departure";
+}
+return "completed";
+});
+if(action==="arrival"){
+result.innerText="ARRIVAL RECORDED\n"+student.name+"\n"+student.grade+"\n"+date+" | "+time;
+}else if(action==="departure"){
+result.innerText="DEPARTURE RECORDED\n"+student.name+"\n"+student.grade+"\n"+date+" | "+time;
+}else{
+result.innerText="Already completed today!\n"+student.name+"\n"+student.grade;
+}
+}catch(error){
+result.innerText="Error: "+error.message;
+}finally{
+document.getElementById("restartButton").classList.remove("hidden");
+}
 }
 
+async function loadAttendance(){
+const box=document.getElementById("attendanceList");
+box.innerHTML="Loading attendance...";
+try{
+const snap=await getDocs(collection(db,"attendance"));
+box.innerHTML="";
+const records=[];
+snap.forEach(item=>records.push(item.data()));
+records.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+if(records.length===0){box.innerText="No attendance records yet.";return;}
+records.forEach(a=>{
+const div=document.createElement("div");
+div.className="card";
+const title=document.createElement("b");
+title.textContent=a.studentName||a.studentId||"Student";
+const details=document.createElement("p");
+details.textContent=(a.grade||"")+" | Date: "+(a.date||"")+" | Arrival: "+(a.arrival||"-")+" | Departure: "+(a.departure||"-");
+div.append(title,details);
+box.appendChild(div);
+});
+}catch(error){box.innerText="Error: "+error.message;}
+}
+
+// HOLIDAY MANAGEMENT
+
+window.saveHoliday=async function(){
+const date=document.getElementById("holidayDate").value;
+const reason=document.getElementById("holidayReason").value.trim();
+if(!date){alert("Please select a holiday date.");return;}
+if(!reason){alert("Please enter the holiday reason.");return;}
+try{
+const q=query(collection(db,"holidays"),where("date","==",date));
+const existing=await getDocs(q);
+if(!existing.empty){
+alert("This holiday date is already saved.");
+return;
+}
+await addDoc(collection(db,"holidays"),{
+date,reason,grade:"ALL",createdAt:serverTimestamp()
+});
+alert("Holiday saved successfully for all grades!");
+document.getElementById("holidayDate").value="";
+document.getElementById("holidayReason").value="";
+await loadHolidays();
+}catch(error){
+alert("Holiday error: "+error.message);
+}
+};
+
+async function loadHolidays(){
+const box=document.getElementById("holidayList");
+box.innerHTML="Loading holidays...";
+try{
+const snap=await getDocs(collection(db,"holidays"));
+const holidays=[];
+snap.forEach(item=>holidays.push({id:item.id,...item.data()}));
+holidays.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+box.innerHTML="";
+if(holidays.length===0){
+box.innerText="No holidays added yet.";
+return;
+}
+holidays.forEach(h=>{
+const div=document.createElement("div");
+div.className="card";
+const title=document.createElement("b");
+title.textContent=h.date||"";
+const reason=document.createElement("p");
+reason.textContent=h.reason||"No reason";
+const scope=document.createElement("p");
+scope.textContent="Applies to: All Grades";
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="DELETE HOLIDAY";
+del.onclick=()=>deleteHoliday(h.id);
+div.append(title,reason,scope,del);
+box.appendChild(div);
+});
+}catch(error){
+box.innerText="Error: "+error.message;
+}
+}
+
+async function deleteHoliday(id){
+if(!confirm("Delete this holiday?"))return;
+try{
+await deleteDoc(doc(db,"holidays",id));
+alert("Holiday deleted.");
+await loadHolidays();
+}catch(error){
+alert("Delete error: "+error.message);
+}
+}
+
+// MONTHLY REPORT
+
+function setDefaultReportMonth(){
+const parts=new Intl.DateTimeFormat("en-CA",{
+timeZone:"Asia/Colombo",year:"numeric",month:"2-digit"
+}).formatToParts(new Date());
+const v={};
+parts.forEach(p=>v[p.type]=p.value);
+document.getElementById("reportMonth").value=v.year+"-"+v.month;
+}
+
+function countClassDays(year,month,holidayDates){
+let count=0;
+const days=new Date(year,month,0).getDate();
+for(let day=1;day<=days;day++){
+const date=new Date(year,month-1,day);
+const dateString=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+if(date.getDay()!==5&&!holidayDates.has(dateString))count++;
+}
+return count;
+}
+
+window.generateReport=async function(){
+const grade=document.getElementById("reportGrade").value;
+const monthValue=document.getElementById("reportMonth").value;
+const output=document.getElementById("reportResult");
+const summary=document.getElementById("reportSummary");
+if(!monthValue){alert("Please select a month.");return;}
+output.innerHTML="Loading report...";
+summary.classList.add("hidden");
+
+try{
+const [studentsSnap,attendanceSnap,holidaysSnap]=await Promise.all([
+getDocs(collection(db,"students")),
+getDocs(collection(db,"attendance")),
+getDocs(collection(db,"holidays"))
+]);
+
+const [year,month]=monthValue.split("-").map(Number);
+const prefix=monthValue+"-";
+const holidayDates=new Set();
+const holidayReasons=[];
+
+holidaysSnap.forEach(item=>{
+const h=item.data();
+if(h.date&&h.date.startsWith(prefix)){
+holidayDates.add(h.date);
+holidayReasons.push(h.date+(h.reason?" - "+h.reason:""));
+}
+});
+
+const classDays=countClassDays(year,month,holidayDates);
+const attendanceByStudent=new Map();
+
+attendanceSnap.forEach(item=>{
+const a=item.data();
+if(!a.date||!a.date.startsWith(prefix)||!a.studentId)return;
+if(a.grade!==grade)return;
+const dateObj=new Date(a.date+"T12:00:00");
+const isFriday=dateObj.getDay()===5;
+if(isFriday||holidayDates.has(a.date))return;
+if(!attendanceByStudent.has(a.studentId)){
+attendanceByStudent.set(a.studentId,new Set());
+}
+attendanceByStudent.get(a.studentId).add(a.date);
+});
+
+const students=[];
+studentsSnap.forEach(item=>{
+const s=item.data();
+if(s.grade===grade&&s.active!==false){
+students.push({id:item.id,...s});
+}
+});
+students.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+if(students.length===0){
+output.innerText="No students found in "+grade+".";
+lastReportRows=[];
+return;
+}
+
+let totalPresent=0;
+lastReportRows=[];
+let html='<div class="tableWrap"><table><thead><tr><th>No.</th><th>Student Name</th><th>Present</th><th>Absent</th><th>%</th></tr></thead><tbody>';
+
+students.forEach((student,index)=>{
+const dates=attendanceByStudent.get(student.id)||new Set();
+const presentDays=dates.size;
+const absent=Math.max(0,classDays-presentDays);
+const percent=classDays?((presentDays/classDays)*100):0;
+totalPresent+=presentDays;
+const row={
+number:index+1,
+name:student.name||"",
+grade:student.grade||"",
+present:presentDays,
+absent:absent,
+percentage:percent.toFixed(1)+"%",
+month:monthValue
+};
+lastReportRows.push(row);
+html+="<tr>";
+html+="<td>"+row.number+"</td>";
+html+="<td>"+escapeHTML(row.name)+"</td>";
+html+="<td>"+presentDays+"</td>";
+html+="<td>"+absent+"</td>";
+html+="<td>"+row.percentage+"</td>";
+html+="</tr>";
+});
+html+="</tbody></table></div>";
+output.innerHTML=html;
+
+const average=students.length&&classDays?
+(totalPresent/(students.length*classDays)*100):0;
+
+summary.innerHTML=
+"<b>"+grade+" - "+monthValue+"</b><br>"+
+"Students: "+students.length+"<br>"+
+"Class days (excluding Fridays and holidays): "+classDays+"<br>"+
+"Special holidays: "+holidayDates.size+"<br>"+
+"Total attendance entries: "+totalPresent+"<br>"+
+"Average attendance: "+average.toFixed(1)+"%";
+
+if(holidayReasons.length){
+summary.innerHTML+="<br><br><b>Holiday details:</b><br>"+holidayReasons.map(escapeHTML).join("<br>");
+}
+summary.classList.remove("hidden");
+lastReportGrade=grade;
+lastReportMonth=monthValue;
+}catch(error){
+output.innerText="Report error: "+error.message;
+}
+};
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+}
+
+window.downloadCSV=function(){
+if(lastReportRows.length===0){
+alert("Please view a report first.");
+return;
+}
+const rows=[
+["No.","Student Name","Grade","Present Days","Absent Days","Attendance Percentage","Month"],
+...lastReportRows.map(r=>[
+r.number,r.name,r.grade,r.present,r.absent,r.percentage,r.month
+])
+];
+const csv="\uFEFF"+rows.map(row=>
+row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")
+).join("\r\n");
+const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="Attendance_"+lastReportGrade.replace(" ","_")+"_"+lastReportMonth+".csv";
+document.body.appendChild(link);
+link.click();
+link.remove();
+URL.revokeObjectURL(url);
+};
 </script>
-
 </body>
 </html>
