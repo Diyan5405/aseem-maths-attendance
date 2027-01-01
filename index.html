@@ -15,8 +15,17 @@ button{background:#123b70;color:white;border:0;font-weight:bold}
 .secondary{background:#64748b}
 .student{background:#f1f5f9;padding:12px;margin-top:10px;border-radius:8px}
 .delete{background:#b91c1c}
-#dashboard,#studentsPage{display:none}
+#dashboard,#studentsPage,#qrPage{display:none}
 #message{color:red;text-align:center}
+.idcard{border:2px solid #123b70;border-radius:12px;padding:15px;margin-top:15px;text-align:center;background:white;break-inside:avoid}
+.idcard img{width:180px;height:180px}
+@media print{
+body{background:white;padding:0}
+body *{visibility:hidden}
+#printArea,#printArea *{visibility:visible}
+#printArea{position:absolute;left:0;top:0;width:100%}
+.idcard{width:300px;margin:20px auto}
+}
 </style>
 </head>
 <body>
@@ -33,20 +42,16 @@ button{background:#123b70;color:white;border:0;font-weight:bold}
 <div class="container" id="dashboard">
 <h2>ASEEM SIR MATHS CLASS</h2>
 <h3>Welcome Admin!</h3>
-<p>Admin Dashboard</p>
 <button id="studentsBtn">STUDENTS</button>
+<button id="qrBtn">QR CODE ID CARDS</button>
 <button disabled>ATTENDANCE (Coming Soon)</button>
 <button disabled>MONTHLY REPORTS (Coming Soon)</button>
-<button disabled>QR CODE (Coming Soon)</button>
 <button class="secondary" id="logoutBtn">LOGOUT</button>
 </div>
 
 <div class="container" id="studentsPage">
 <h2>STUDENT MANAGEMENT</h2>
-
-<h3>Add New Student</h3>
 <input id="studentName" placeholder="Student Name">
-
 <select id="grade">
 <option value="">Select Grade</option>
 <option value="8">Grade 8</option>
@@ -54,178 +59,205 @@ button{background:#123b70;color:white;border:0;font-weight:bold}
 <option value="10">Grade 10</option>
 <option value="11">Grade 11</option>
 </select>
-
-<input id="studentPhone" type="tel" placeholder="Student Phone Number">
-<input id="parentPhone" type="tel" placeholder="Parent Phone Number">
-
+<input id="studentPhone" placeholder="Student Phone Number">
+<input id="parentPhone" placeholder="Parent Phone Number">
 <button id="saveStudent">SAVE STUDENT</button>
 <p id="studentMessage"></p>
-
-<hr>
 <h3>Student List</h3>
-<div id="studentList">Loading...</div>
+<div id="studentList"></div>
+<button class="secondary" id="backBtn">BACK</button>
+</div>
 
-<button class="secondary" id="backBtn">BACK TO DASHBOARD</button>
+<div class="container" id="qrPage">
+<h2>QR CODE ID CARDS</h2>
+<p>Select a student to create an ID Card.</p>
+<div id="qrStudentList">Loading...</div>
+<div id="printArea"></div>
+<button class="secondary" id="qrBackBtn">BACK</button>
 </div>
 
 <script type="module">
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
 import {
-getAuth, signInWithEmailAndPassword,
-onAuthStateChanged, signOut
+getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
 import {
-getFirestore, collection, addDoc, getDocs,
-deleteDoc, doc, serverTimestamp
+getFirestore,collection,addDoc,getDocs,deleteDoc,doc,
+serverTimestamp,query,where
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
-authDomain: "aseem-maths-attendance.firebaseapp.com",
-projectId: "aseem-maths-attendance",
-storageBucket: "aseem-maths-attendance.firebasestorage.app",
-messagingSenderId: "985494808484",
-appId: "1:985494808484:web:6f078719f69b3007054331"
+const firebaseConfig={
+apiKey:"AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
+authDomain:"aseem-maths-attendance.firebaseapp.com",
+projectId:"aseem-maths-attendance",
+storageBucket:"aseem-maths-attendance.firebasestorage.app",
+messagingSenderId:"985494808484",
+appId:"1:985494808484:web:6f078719f69b3007054331"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const loginPage = document.getElementById("login");
-const dashboard = document.getElementById("dashboard");
-const studentsPage = document.getElementById("studentsPage");
+const loginPage=document.getElementById("login");
+const dashboard=document.getElementById("dashboard");
+const studentsPage=document.getElementById("studentsPage");
+const qrPage=document.getElementById("qrPage");
 
-document.getElementById("loginBtn").onclick = async () => {
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
-const message = document.getElementById("message");
-
-message.textContent = "Logging in...";
-
-try {
-await signInWithEmailAndPassword(auth,email,password);
-message.textContent = "";
-} catch(error) {
-message.textContent = error.code + ": " + error.message;
-}
-};
-
-onAuthStateChanged(auth, user => {
-loginPage.style.display = user ? "none" : "block";
-dashboard.style.display = user ? "block" : "none";
-studentsPage.style.display = "none";
+onAuthStateChanged(auth,user=>{
+loginPage.style.display=user?"none":"block";
+dashboard.style.display=user?"block":"none";
+studentsPage.style.display="none";
+qrPage.style.display="none";
 });
 
-document.getElementById("logoutBtn").onclick = () => signOut(auth);
+document.getElementById("loginBtn").onclick=async()=>{
+const msg=document.getElementById("message");
+msg.textContent="Logging in...";
+try{
+await signInWithEmailAndPassword(auth,
+document.getElementById("email").value.trim(),
+document.getElementById("password").value);
+msg.textContent="";
+}catch(e){msg.textContent=e.code+": "+e.message;}
+};
 
-document.getElementById("studentsBtn").onclick = () => {
-dashboard.style.display = "none";
-studentsPage.style.display = "block";
+document.getElementById("logoutBtn").onclick=()=>signOut(auth);
+
+document.getElementById("studentsBtn").onclick=()=>{
+dashboard.style.display="none";
+studentsPage.style.display="block";
 loadStudents();
 };
 
-document.getElementById("backBtn").onclick = () => {
-studentsPage.style.display = "none";
-dashboard.style.display = "block";
+document.getElementById("backBtn").onclick=()=>{
+studentsPage.style.display="none";
+dashboard.style.display="block";
 };
 
-document.getElementById("saveStudent").onclick = async () => {
-const name = document.getElementById("studentName").value.trim();
-const grade = document.getElementById("grade").value;
-const phone = document.getElementById("studentPhone").value.trim();
-const parentPhone = document.getElementById("parentPhone").value.trim();
-const msg = document.getElementById("studentMessage");
+document.getElementById("qrBtn").onclick=()=>{
+dashboard.style.display="none";
+qrPage.style.display="block";
+loadQRStudents();
+};
 
-if (!name || !grade || !phone || !parentPhone) {
-msg.textContent = "Please fill all fields.";
-return;
+document.getElementById("qrBackBtn").onclick=()=>{
+qrPage.style.display="none";
+dashboard.style.display="block";
+};
+
+document.getElementById("saveStudent").onclick=async()=>{
+const name=document.getElementById("studentName").value.trim();
+const grade=document.getElementById("grade").value;
+const phone=document.getElementById("studentPhone").value.trim();
+const parentPhone=document.getElementById("parentPhone").value.trim();
+const msg=document.getElementById("studentMessage");
+
+if(!name||!grade||!phone||!parentPhone){
+msg.textContent="Please fill all fields.";return;
 }
-
-if (!auth.currentUser) {
-msg.textContent = "Please login again.";
-return;
-}
-
-msg.textContent = "Saving...";
-
-try {
-await addDoc(collection(db,"students"), {
-name: name,
-grade: grade,
-phone: phone,
-parentPhone: parentPhone,
-active: true,
-createdAt: serverTimestamp()
+msg.textContent="Saving...";
+try{
+await addDoc(collection(db,"students"),{
+name,grade,phone,parentPhone,active:true,
+createdAt:serverTimestamp()
 });
-
-msg.style.color = "green";
-msg.textContent = "Student saved successfully!";
-
-document.getElementById("studentName").value = "";
-document.getElementById("grade").value = "";
-document.getElementById("studentPhone").value = "";
-document.getElementById("parentPhone").value = "";
-
+msg.style.color="green";
+msg.textContent="Student saved successfully!";
+document.getElementById("studentName").value="";
+document.getElementById("grade").value="";
+document.getElementById("studentPhone").value="";
+document.getElementById("parentPhone").value="";
 await loadStudents();
-
-} catch(error) {
-msg.style.color = "red";
-msg.textContent = error.code + ": " + error.message;
-}
+}catch(e){msg.style.color="red";msg.textContent=e.code+": "+e.message;}
 };
 
-async function loadStudents() {
-const list = document.getElementById("studentList");
-list.textContent = "Loading...";
-
-try {
-const snapshot = await getDocs(collection(db,"students"));
-list.innerHTML = "";
-
-if (snapshot.empty) {
-list.textContent = "No students added yet.";
-return;
-}
-
-snapshot.forEach(studentDoc => {
-const s = studentDoc.data();
-
-const card = document.createElement("div");
-card.className = "student";
-
-const details = document.createElement("p");
-details.textContent =
-s.name + " | Grade " + s.grade +
-" | Student: " + (s.phone || "-") +
-" | Parent: " + (s.parentPhone || "-");
-
-const del = document.createElement("button");
-del.className = "delete";
-del.textContent = "DELETE";
-
-del.onclick = async () => {
-if (confirm("Delete " + s.name + "?")) {
-try {
-await deleteDoc(doc(db,"students",studentDoc.id));
+async function loadStudents(){
+const list=document.getElementById("studentList");
+list.textContent="Loading...";
+try{
+const snap=await getDocs(collection(db,"students"));
+list.innerHTML="";
+if(snap.empty){list.textContent="No students";return;}
+snap.forEach(d=>{
+const s=d.data();
+const card=document.createElement("div");
+card.className="student";
+const p=document.createElement("p");
+p.textContent=s.name+" | Grade "+s.grade+" | "+(s.phone||"-");
+const del=document.createElement("button");
+del.className="delete";del.textContent="DELETE";
+del.onclick=async()=>{
+if(confirm("Delete "+s.name+"?")){
+await deleteDoc(doc(db,"students",d.id));
 await loadStudents();
-} catch(error) {
-alert(error.code + ": " + error.message);
-}
 }
 };
-
-card.appendChild(details);
-card.appendChild(del);
-list.appendChild(card);
+card.append(p,del);list.append(card);
 });
-
-} catch(error) {
-list.textContent = error.code + ": " + error.message;
+}catch(e){list.textContent=e.code+": "+e.message;}
 }
+
+async function loadQRStudents(){
+const list=document.getElementById("qrStudentList");
+list.textContent="Loading...";
+document.getElementById("printArea").innerHTML="";
+try{
+const snap=await getDocs(collection(db,"students"));
+list.innerHTML="";
+snap.forEach(d=>{
+const s=d.data();
+const btn=document.createElement("button");
+btn.textContent=s.name+" - Grade "+s.grade;
+btn.onclick=()=>createIDCard(d.id,s);
+list.append(btn);
+});
+if(snap.empty)list.textContent="No students found";
+}catch(e){list.textContent=e.code+": "+e.message;}
+}
+
+async function createIDCard(studentId,s){
+const area=document.getElementById("printArea");
+area.innerHTML="Creating QR Code...";
+try{
+const q=collection(db,"qrCodes");
+const old=await getDocs(query(q,where("studentId","==",studentId)));
+let token;
+if(!old.empty){
+token=old.docs[0].data().qrToken;
+}else{
+const bytes=new Uint8Array(24);
+crypto.getRandomValues(bytes);
+token=Array.from(bytes).map(b=>b.toString(16).padStart(2,"0")).join("");
+await addDoc(q,{
+studentId:studentId,
+qrToken:token,
+active:true,
+createdAt:serverTimestamp()
+});
+}
+const url="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(token);
+area.innerHTML="";
+const card=document.createElement("div");
+card.className="idcard";
+const title=document.createElement("h2");
+title.textContent="ASEEM SIR MATHS CLASS";
+const name=document.createElement("h3");
+name.textContent=s.name;
+const grade=document.createElement("p");
+grade.textContent="GRADE "+s.grade;
+const qr=document.createElement("img");
+qr.src=url;
+qr.alt="Student QR Code";
+const id=document.createElement("p");
+id.textContent="STUDENT ID: "+studentId;
+const print=document.createElement("button");
+print.textContent="PRINT ID CARD";
+print.onclick=()=>window.print();
+card.append(title,name,grade,qr,id,print);
+area.append(card);
+}catch(e){area.textContent=e.code+": "+e.message;}
 }
 </script>
 </body>
