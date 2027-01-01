@@ -104,6 +104,7 @@ th{background:#e2e8f0}
 <button onclick="generateReport()">VIEW REPORT</button>
 <button class="secondary" onclick="downloadCSV()">DOWNLOAD EXCEL CSV</button>
 <button style="background:#16a34a" onclick="shareWhatsApp()">SEND REPORT TO WHATSAPP</button>
+<button style="background:#15803d" onclick="shareAllWhatsApp()">SEND ALL REPORTS</button>
 <div id="reportSummary" class="summary hidden"></div>
 <div id="reportResult"></div>
 <button class="secondary" onclick="showPage('dashboard')">BACK</button>
@@ -679,6 +680,61 @@ if(lastReportRows.length===0){
 alert("Please view a report first.");
 return;
 }
+  window.shareAllWhatsApp=function(){
+if(lastReportRows.length===0){
+alert("Please view a report first.");
+return;
+}
+
+let index=0;
+
+function sendNext(){
+if(index>=lastReportRows.length){
+alert("All reports completed.");
+return;
+}
+
+const student=lastReportRows[index];
+let phone=String(student.parentPhone||"").replace(/\D/g,"");
+
+if(phone.startsWith("0")){
+phone="94"+phone.slice(1);
+}else if(phone.length===9){
+phone="94"+phone;
+}
+
+if(phone.length<10){
+alert(student.name+" - Parent phone number missing.");
+index++;
+sendNext();
+return;
+}
+
+const message=
+"ASEEM SIR MATHS CLASS\n"+
+"Monthly Attendance Report\n\n"+
+"Student: "+student.name+"\n"+
+"Grade: "+student.grade+"\n"+
+"Month: "+student.month+"\n"+
+"Present: "+student.present+"\n"+
+"Absent: "+student.absent+"\n"+
+"Attendance: "+student.percentage;
+
+window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank");
+
+index++;
+
+if(index<lastReportRows.length){
+if(confirm("Send next student's report?")){
+sendNext();
+}
+}else{
+alert("All reports opened.");
+}
+}
+
+sendNext();
+};
 
 const choice=prompt("Enter student number (1, 2, 3...):");
 if(choice===null)return;
