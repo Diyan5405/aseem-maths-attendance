@@ -542,6 +542,15 @@ if(date.getDay()!==5&&!holidayDates.has(dateString))count++;
 }
 return count;
 }
+  function countClassDaysUntil(year,month,holidayDates,cutoffDay){
+let count=0;
+for(let day=1;day<=cutoffDay;day++){
+const date=new Date(year,month-1,day);
+const dateString=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+if(date.getDay()!==5&&!holidayDates.has(dateString))count++;
+}
+return count;
+  }
 
 window.generateReport=async function(){
 const grade=document.getElementById("reportGrade").value;
@@ -572,12 +581,19 @@ holidayReasons.push(h.date+(h.reason?" - "+h.reason:""));
 }
 });
 
-const classDays=countClassDays(year,month,holidayDates);
+const todayParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+const todayValues={};
+todayParts.forEach(p=>todayValues[p.type]=p.value);
+const todayString=todayValues.year+"-"+todayValues.month;
+const selectedMonth=year+"-"+String(month).padStart(2,"0");
+const cutoffDay=selectedMonth<todayString?new Date(year,month,0).getDate():selectedMonth>todayString?0:Number(todayValues.day);
+const reportDays=countClassDaysUntil(year,month,holidayDates,cutoffDay);
 const attendanceByStudent=new Map();
 
 attendanceSnap.forEach(item=>{
 const a=item.data();
 if(!a.date||!a.date.startsWith(prefix)||!a.studentId)return;
+if(a.date>todayString)return;
 if(String(a.grade||"").replace(/[^0-9]/g,"")!==grade.replace(/[^0-9]/g,""))return;
 const dateObj=new Date(a.date+"T12:00:00");
 const isFriday=dateObj.getDay()===5;
@@ -610,8 +626,8 @@ let html='<div class="tableWrap"><table><thead><tr><th>No.</th><th>Student Name<
 students.forEach((student,index)=>{
 const dates=attendanceByStudent.get(student.id)||new Set();
 const presentDays=dates.size;
-const absent=Math.max(0,classDays-presentDays);
-const percent=classDays?((presentDays/classDays)*100):0;
+const absent=Math.max(0,reportDays-presentDays);
+const percent=reportDays?((presentDays/reportDays)*100):0;
 totalPresent+=presentDays;
 const row={
 number:index+1,
@@ -634,13 +650,13 @@ html+="</tr>";
 html+="</tbody></table></div>";
 output.innerHTML=html;
 
-const average=students.length&&classDays?
-(totalPresent/(students.length*classDays)*100):0;
+const average=students.length&&reportDays?
+(totalPresent/(students.length*reportDays)*100):0;
 
 summary.innerHTML=
 "<b>"+grade+" - "+monthValue+"</b><br>"+
 "Students: "+students.length+"<br>"+
-"Class days (excluding Fridays and holidays): "+classDays+"<br>"+
+"Class days (excluding Fridays and holidays): "+reportDays+"<br>"+
 "Special holidays: "+holidayDates.size+"<br>"+
 "Total attendance entries: "+totalPresent+"<br>"+
 "Average attendance: "+average.toFixed(1)+"%";
