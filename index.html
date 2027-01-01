@@ -1,43 +1,22 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASEEM SIR MATHS CLASS</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  margin: 0;
-  padding: 20px;
-}
-.container {
-  max-width: 420px;
-  margin: 50px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px #0002;
-}
-h2 { text-align: center; color: #123b70; }
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 12px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  font-size: 16px;
-}
-input { border: 1px solid #ccc; }
-button {
-  background: #123b70;
-  color: white;
-  border: none;
-  font-weight: bold;
-}
-#message { color: red; text-align: center; }
-#dashboard { display: none; }
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}
+.container{max-width:480px;margin:20px auto;background:white;padding:20px;border-radius:14px;box-shadow:0 4px 15px #0002}
+h2{text-align:center;color:#123b70}
+input,select,button{width:100%;padding:13px;margin-top:10px;box-sizing:border-box;border-radius:8px;font-size:16px}
+input,select{border:1px solid #ccc}
+button{background:#123b70;color:white;border:0;font-weight:bold}
+.secondary{background:#64748b}
+.student{background:#f1f5f9;padding:12px;margin-top:10px;border-radius:8px}
+.delete{background:#b91c1c}
+#dashboard,#studentsPage{display:none}
+#message{color:red;text-align:center}
 </style>
 </head>
 <body>
@@ -55,60 +34,199 @@ button {
 <h2>ASEEM SIR MATHS CLASS</h2>
 <h3>Welcome Admin!</h3>
 <p>Admin Dashboard</p>
-<button>Students</button>
-<button>Attendance</button>
-<button>Monthly Reports</button>
-<button>QR Code</button>
-<button id="logoutBtn">LOGOUT</button>
+<button id="studentsBtn">STUDENTS</button>
+<button disabled>ATTENDANCE (Coming Soon)</button>
+<button disabled>MONTHLY REPORTS (Coming Soon)</button>
+<button disabled>QR CODE (Coming Soon)</button>
+<button class="secondary" id="logoutBtn">LOGOUT</button>
+</div>
+
+<div class="container" id="studentsPage">
+<h2>STUDENT MANAGEMENT</h2>
+
+<h3>Add New Student</h3>
+<input id="studentName" placeholder="Student Name">
+
+<select id="grade">
+<option value="">Select Grade</option>
+<option value="8">Grade 8</option>
+<option value="9">Grade 9</option>
+<option value="10">Grade 10</option>
+<option value="11">Grade 11</option>
+</select>
+
+<input id="studentPhone" type="tel" placeholder="Student Phone Number">
+<input id="parentPhone" type="tel" placeholder="Parent Phone Number">
+
+<button id="saveStudent">SAVE STUDENT</button>
+<p id="studentMessage"></p>
+
+<hr>
+<h3>Student List</h3>
+<div id="studentList">Loading...</div>
+
+<button class="secondary" id="backBtn">BACK TO DASHBOARD</button>
 </div>
 
 <script type="module">
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
- getAuth,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
+getAuth, signInWithEmailAndPassword,
+onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+import {
+getFirestore, collection, addDoc, getDocs,
+deleteDoc, doc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 const firebaseConfig = {
- apiKey: "AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
- authDomain: "aseem-maths-attendance.firebaseapp.com",
- projectId: "aseem-maths-attendance",
- storageBucket: "aseem-maths-attendance.firebasestorage.app",
- messagingSenderId: "985494808484",
- appId: "1:985494808484:web:6f078719f69b3007054331"
+apiKey: "AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
+authDomain: "aseem-maths-attendance.firebaseapp.com",
+projectId: "aseem-maths-attendance",
+storageBucket: "aseem-maths-attendance.firebasestorage.app",
+messagingSenderId: "985494808484",
+appId: "1:985494808484:web:6f078719f69b3007054331"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginPage = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const studentsPage = document.getElementById("studentsPage");
 
 document.getElementById("loginBtn").onclick = async () => {
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- const message = document.getElementById("message");
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+const message = document.getElementById("message");
 
- message.textContent = "Logging in...";
+message.textContent = "Logging in...";
 
- try {
-  await signInWithEmailAndPassword(auth, email, password);
-  message.textContent = "";
- } catch (error) {
-  message.textContent = error.code + ": " + error.message;
- }
+try {
+await signInWithEmailAndPassword(auth,email,password);
+message.textContent = "";
+} catch(error) {
+message.textContent = error.code + ": " + error.message;
+}
 };
 
 onAuthStateChanged(auth, user => {
- document.getElementById("login").style.display =
-  user ? "none" : "block";
- document.getElementById("dashboard").style.display =
-  user ? "block" : "none";
+loginPage.style.display = user ? "none" : "block";
+dashboard.style.display = user ? "block" : "none";
+studentsPage.style.display = "none";
 });
 
 document.getElementById("logoutBtn").onclick = () => signOut(auth);
-</script>
 
+document.getElementById("studentsBtn").onclick = () => {
+dashboard.style.display = "none";
+studentsPage.style.display = "block";
+loadStudents();
+};
+
+document.getElementById("backBtn").onclick = () => {
+studentsPage.style.display = "none";
+dashboard.style.display = "block";
+};
+
+document.getElementById("saveStudent").onclick = async () => {
+const name = document.getElementById("studentName").value.trim();
+const grade = document.getElementById("grade").value;
+const phone = document.getElementById("studentPhone").value.trim();
+const parentPhone = document.getElementById("parentPhone").value.trim();
+const msg = document.getElementById("studentMessage");
+
+if (!name || !grade || !phone || !parentPhone) {
+msg.textContent = "Please fill all fields.";
+return;
+}
+
+if (!auth.currentUser) {
+msg.textContent = "Please login again.";
+return;
+}
+
+msg.textContent = "Saving...";
+
+try {
+await addDoc(collection(db,"students"), {
+name: name,
+grade: grade,
+phone: phone,
+parentPhone: parentPhone,
+active: true,
+createdAt: serverTimestamp()
+});
+
+msg.style.color = "green";
+msg.textContent = "Student saved successfully!";
+
+document.getElementById("studentName").value = "";
+document.getElementById("grade").value = "";
+document.getElementById("studentPhone").value = "";
+document.getElementById("parentPhone").value = "";
+
+await loadStudents();
+
+} catch(error) {
+msg.style.color = "red";
+msg.textContent = error.code + ": " + error.message;
+}
+};
+
+async function loadStudents() {
+const list = document.getElementById("studentList");
+list.textContent = "Loading...";
+
+try {
+const snapshot = await getDocs(collection(db,"students"));
+list.innerHTML = "";
+
+if (snapshot.empty) {
+list.textContent = "No students added yet.";
+return;
+}
+
+snapshot.forEach(studentDoc => {
+const s = studentDoc.data();
+
+const card = document.createElement("div");
+card.className = "student";
+
+const details = document.createElement("p");
+details.textContent =
+s.name + " | Grade " + s.grade +
+" | Student: " + (s.phone || "-") +
+" | Parent: " + (s.parentPhone || "-");
+
+const del = document.createElement("button");
+del.className = "delete";
+del.textContent = "DELETE";
+
+del.onclick = async () => {
+if (confirm("Delete " + s.name + "?")) {
+try {
+await deleteDoc(doc(db,"students",studentDoc.id));
+await loadStudents();
+} catch(error) {
+alert(error.code + ": " + error.message);
+}
+}
+};
+
+card.appendChild(details);
+card.appendChild(del);
+list.appendChild(card);
+});
+
+} catch(error) {
+list.textContent = error.code + ": " + error.message;
+}
+}
+</script>
 </body>
 </html>
