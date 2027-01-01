@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASEEM SIR MATHS CLASS</title>
 <style>
 body {
@@ -13,7 +14,7 @@ body {
 }
 .container {
   max-width: 420px;
-  margin: 70px auto;
+  margin: 50px auto;
   background: white;
   padding: 25px;
   border-radius: 15px;
@@ -44,10 +45,8 @@ button {
 <div class="container" id="login">
 <h2>ASEEM SIR MATHS CLASS</h2>
 <p style="text-align:center">Admin Login</p>
-
 <input type="email" id="email" placeholder="Admin Email">
 <input type="password" id="password" placeholder="Password">
-
 <button id="loginBtn">LOGIN</button>
 <p id="message"></p>
 </div>
@@ -68,69 +67,44 @@ import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
- getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+const firebaseConfig = {
+ apiKey: "AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
+ authDomain: "aseem-maths-attendance.firebaseapp.com",
+ projectId: "aseem-maths-attendance",
+ storageBucket: "aseem-maths-attendance.firebasestorage.app",
+ messagingSenderId: "985494808484",
+ appId: "1:985494808484:web:6f078719f69b3007054331"
+};
 
-  // Import the functions you need from the SDKs you need
-
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-
-  // TODO: Add SDKs for Firebase products that you want to use
-
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-
-  const firebaseConfig = {
-
-    apiKey: "AIzaSyCBILnSVP2tzUSJHJDa0ircdFosELhAoq4",
-
-    authDomain: "aseem-maths-attendance.firebaseapp.com",
-
-    projectId: "aseem-maths-attendance",
-
-    storageBucket: "aseem-maths-attendance.firebasestorage.app",
-
-    messagingSenderId: "985494808484",
-
-    appId: "1:985494808484:web:6f078719f69b3007054331",
-
-    measurementId: "G-PKMQ1SE3PS"
-
-  };
-
-  // Initialize Firebase
-
-  const app = initializeApp(firebaseConfig);
-
-  const analytics = getAnalytics(app);
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 document.getElementById("loginBtn").onclick = async () => {
-  alert("Login button working");
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const message = document.getElementById("message");
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-    document.getElementById("message").textContent = "";
-  } catch (error) {
-    document.getElementById("message").textContent =
-      "Error: " + error.code + " - " + error.message;
-  }
+ message.textContent = "Logging in...";
+
+ try {
+  await signInWithEmailAndPassword(auth, email, password);
+  message.textContent = "";
+ } catch (error) {
+  message.textContent = error.code + ": " + error.message;
+ }
 };
 
 onAuthStateChanged(auth, user => {
-  document.getElementById("login").style.display =
-    user ? "none" : "block";
-  document.getElementById("dashboard").style.display =
-    user ? "block" : "none";
+ document.getElementById("login").style.display =
+  user ? "none" : "block";
+ document.getElementById("dashboard").style.display =
+  user ? "block" : "none";
 });
 
 document.getElementById("logoutBtn").onclick = () => signOut(auth);
