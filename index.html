@@ -578,7 +578,7 @@ const attendanceByStudent=new Map();
 attendanceSnap.forEach(item=>{
 const a=item.data();
 if(!a.date||!a.date.startsWith(prefix)||!a.studentId)return;
-if(a.grade!==grade)return;
+if(String(a.grade||"").replace(/[^0-9]/g,"")!==grade.replace(/[^0-9]/g,""))return;
 const dateObj=new Date(a.date+"T12:00:00");
 const isFriday=dateObj.getDay()===5;
 if(isFriday||holidayDates.has(a.date))return;
