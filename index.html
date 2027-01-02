@@ -399,6 +399,7 @@ snap.forEach(item=>{
 const s=item.data();
 const div=document.createElement("div");
 div.className="card";
+div.dataset.studentId=item.id;
 const name=document.createElement("b");
 name.textContent=(s.name||"")+" - "+(s.grade||"");
 const button=document.createElement("button");
@@ -448,6 +449,13 @@ printButton.textContent="PRINT ID CARD";
 printButton.onclick=()=>window.print();
 card.append(title,name,img,grade,studentID,printButton);
 area.appendChild(card);
+const studentBox=document.querySelector(
+'[data-student-id="'+studentId+'"]'
+);
+
+if(studentBox){
+studentBox.after(area);
+}
 }catch(error){alert("QR Error: "+error.message);}
 }
 
