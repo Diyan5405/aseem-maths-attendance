@@ -31,33 +31,23 @@ th{background:#e2e8f0}
     margin:10mm;
   }
 
-  html,body{
-    margin:0!important;
-    padding:0!important;
-    width:100%!important;
-    height:auto!important;
-    overflow:hidden!important;
-  }
-
   body *{
     visibility:hidden!important;
-}
-
-  #printArea{
-    display:block!important;
-    position:static!important;
-    width:100%!important;
-    margin:0!important;
-    padding:0!important;
   }
 
+  #printArea,
   #printArea *{
-    display:block;
     visibility:visible!important;
   }
 
-  #printArea .no-print{
-    display:none!important;
+  #printArea{
+    display:block!important;
+    position:absolute!important;
+    top:0!important;
+    left:0!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
   }
 
   #printArea .idcard{
@@ -72,12 +62,27 @@ th{background:#e2e8f0}
     break-inside:avoid!important;
   }
 
-  #printArea .idcard img{
+  #printArea img{
     display:block!important;
     width:220px!important;
     height:220px!important;
-    margin:auto!important;
+    margin:10px auto!important;
   }
+
+  #printArea .no-print{
+    display:none!important;
+  }
+}
+}
+button{
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,0.18);
+}
+
+button:active{
+  transform:translateY(4px) scale(0.97);
+  box-shadow:0 0 0 rgba(0,0,0,0);
 }
 </style>
 </head>
