@@ -40,8 +40,8 @@ th{background:#e2e8f0}
   }
 
   body *{
-    display:none!important;
-  }
+    visibility:hidden!important;
+}
 
   #printArea{
     display:block!important;
@@ -446,7 +446,7 @@ const printButton=document.createElement("button");
 printButton.className="no-print";
 printButton.textContent="PRINT ID CARD";
 printButton.onclick=()=>window.print();
-card.append(title,name,grade,img,studentID,printButton);
+card.append(title,name,img,grade,studentID,printButton);
 area.appendChild(card);
 }catch(error){alert("QR Error: "+error.message);}
 }
