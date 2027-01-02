@@ -26,31 +26,57 @@ th{background:#e2e8f0}
 .tableWrap{overflow-x:auto}
 .summary{background:#eff6ff;padding:12px;border-radius:8px;margin:10px 0}
 @media print{
-  body *{
-    visibility:hidden!important;
+  @page{
+    size:A4;
+    margin:10mm;
   }
 
-  #printArea,
-  #printArea *{
-    visibility:visible!important;
+  html,body{
+    margin:0!important;
+    padding:0!important;
+    width:100%!important;
+    height:auto!important;
+    overflow:hidden!important;
+  }
+
+  body *{
+    display:none!important;
   }
 
   #printArea{
-    position:absolute;
-    left:0;
-    top:0;
-    width:100%;
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+
+  #printArea *{
+    display:block;
+    visibility:visible!important;
   }
 
   #printArea .no-print{
     display:none!important;
   }
 
-  .idcard{
-    border:2px solid #1d4ed8;
-    width:300px;
-    margin:20px auto;
-    page-break-inside:avoid;
+  #printArea .idcard{
+    display:block!important;
+    width:300px!important;
+    margin:10px auto!important;
+    padding:15px!important;
+    border:2px solid #1d4ed8!important;
+    border-radius:12px!important;
+    text-align:center!important;
+    page-break-inside:avoid!important;
+    break-inside:avoid!important;
+  }
+
+  #printArea .idcard img{
+    display:block!important;
+    width:220px!important;
+    height:220px!important;
+    margin:auto!important;
   }
 }
 </style>
@@ -254,39 +280,75 @@ box.innerHTML="Loading...";
 
 try{
 const snap=await getDocs(collection(db,"students"));
-box.innerHTML="";
 
+const students=[];
 snap.forEach(item=>{
-const s=item.data();
-
-const div=document.createElement("div");
-div.className="card";
-
-const title=document.createElement("b");
-title.textContent=s.name||"No name";
-
-const details=document.createElement("p");
-details.textContent=(s.grade||"")+" | Student: "+(s.phone||"")+" | Parent: "+(s.parentPhone||"");
-
-const edit=document.createElement("button");
-edit.textContent="EDIT STUDENT";
-edit.onclick=()=>editStudent(item.id,s);
-
-const del=document.createElement("button");
-del.className="danger";
-del.textContent="DELETE STUDENT";
-del.onclick=()=>deleteStudent(item.id);
-
-div.append(title,details,edit,del);
-box.appendChild(div);
+students.push({
+id:item.id,
+...item.data()
+});
 });
 
+students.sort((a,b)=>
+(a.grade||"").localeCompare(b.grade||"") ||
+(a.name||"").localeCompare(b.name||"")
+);
+
+let html=`
+<table style="min-width:750px">
+<thead>
+<tr>
+<th>S.No</th>
+<th>Student Name</th>
+<th>Grade</th>
+<th>Student Phone</th>
+<th>Parent Phone</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+</thead>
+<tbody>
+`;
+
+students.forEach((s,index)=>{
+html+=`
+<tr>
+<td>${index+1}</td>
+<td>${escapeHTML(s.name||"")}</td>
+<td>${escapeHTML(s.grade||"")}</td>
+<td>${escapeHTML(s.phone||"-")}</td>
+<td>${escapeHTML(s.parentPhone||"-")}</td>
+<td>
+<button style="width:auto;padding:7px"
+onclick="editStudent('${s.id}')">EDIT</button>
+</td>
+<td>
+<button class="danger" style="width:auto;padding:7px"
+onclick="deleteStudent('${s.id}')">DELETE</button>
+</td>
+</tr>
+`;
+});
+
+html+="</tbody></table>";
+
+box.innerHTML=students.length?html:"No students found.";
+
 }catch(error){
-box.innerText=error.message;
+box.innerText="Error: "+error.message;
 }
 }
 
-async function editStudent(id,s){
+async function editStudent(id){
+try{
+const snap=await getDoc(doc(db,"students",id));
+if(!snap.exists()){
+alert("Student not found.");
+return;
+}
+
+const s=snap.data();
+
 const name=prompt("Student Name:",s.name||"");
 if(name===null)return;
 
@@ -299,12 +361,11 @@ if(phone===null)return;
 const parentPhone=prompt("Parent Phone:",s.parentPhone||"");
 if(parentPhone===null)return;
 
-if(!name.trim()||!grade.trim()){
-alert("Name and Grade are required.");
+if(!name.trim()||!["Grade 8","Grade 9","Grade 10","Grade 11"].includes(grade.trim())){
+alert("Please enter a valid name and grade.");
 return;
 }
 
-try{
 await updateDoc(doc(db,"students",id),{
 name:name.trim(),
 grade:grade.trim(),
